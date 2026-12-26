@@ -250,7 +250,7 @@ const assets=[
 {id:'AUDUSD',name:'AUD / USD',market:'Forex',exchange:'Forex',currency:'USD',price:0.66}
 ];
 let state;try{state=JSON.parse(localStorage.getItem('dregod_global_paper_v3'));}catch(e){state=null}
-if(!state||typeof state.balance!=='number'||!state.holdings||!Array.isArray(state.history)){state={balance:INITIAL_BALANCE,holdings:{},history:[],watchlist:['AAPL','NVDA','RELIANCE','BTC']};}
+if(!state||typeof state.balance!=='number'||!state.holdings||!Array.isArray(state.history)){state={balance:INITIAL_BALANCE,holdings:{},propertyHoldings:{},history:[],watchlist:['AAPL','NVDA','RELIANCE','BTC'],virtualCalendarStart:Date.now()};}
 if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC'];
 if(!state.propertyHoldings||typeof state.propertyHoldings!=='object')state.propertyHoldings={};
 const prices={},changes={},points={};
@@ -351,7 +351,7 @@ async function loadCloudState(){
  const {data,error}=await sharedDB.from('paper_accounts').select('account_state').eq('user_id',currentUser.id).maybeSingle();
  if(error)throw error;
  if(data?.account_state && typeof data.account_state.balance==='number'){
-  state=data.account_state; if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC'];
+  state=data.account_state; if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC']; if(!state.holdings||typeof state.holdings!=='object')state.holdings={}; if(!Array.isArray(state.history))state.history=[]; if(!state.propertyHoldings||typeof state.propertyHoldings!=='object')state.propertyHoldings={}; if(!state.virtualCalendarStart)state.virtualCalendarStart=Date.now();
  }else{await saveCloudState(true);}
  localStorage.setItem('dregod_global_paper_v3',JSON.stringify(state));renderAll();selectAsset(selected);
 }
@@ -404,7 +404,7 @@ function restoreBackup(event){
    const data=JSON.parse(reader.result),candidate=data.state;
    if(data.app!=='DREGOD TRADING'||!candidate||typeof candidate.balance!=='number'||candidate.balance<0||!candidate.holdings||!Array.isArray(candidate.history)||!Array.isArray(candidate.watchlist))throw new Error('This is not a valid DREGOD TRADING backup.');
    if(!confirm('Restore this backup? Current virtual account data will be replaced.'))return;
-   state={balance:candidate.balance,holdings:candidate.holdings,history:candidate.history,watchlist:candidate.watchlist};
+   state={...candidate,propertyHoldings:candidate.propertyHoldings&&typeof candidate.propertyHoldings==='object'?candidate.propertyHoldings:{},virtualCalendarStart:candidate.virtualCalendarStart||Date.now()};
    save();renderAll();selectAsset(selected);const el=document.getElementById('saveStatus');if(el)el.textContent='Backup restored successfully.';
   }catch(err){alert(err.message||'Could not read this backup file.');}
   finally{event.target.value='';}
