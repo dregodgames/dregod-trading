@@ -836,7 +836,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 let tourRenderer=null,tourScene=null,tourCamera=null,tourFrame=0,tourReady=false,tourActive=false,tourHouse=null;
 const tourKeys={};let tourYaw=0,tourPitch=0,tourMove={x:0,y:0},tourTouch=null,tourPointer=false;
 const stage=()=>document.getElementById('propertyTourStage');
-const MODEL_URL='https://www.innerscene.com/api/library/modern-flat-roof-villa-12ed3c60/download';
+const MODEL_URL='https://dregodgames.github.io/dregod-trading/assets/modern-minimalist-villa.glb';
 function mat(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness});}
 function addTree(x,z,scale=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
