@@ -385,7 +385,7 @@ async function loadCloudState(){
  const {data,error}=await sharedDB.from('paper_accounts').select('account_state').eq('user_id',currentUser.id).maybeSingle();
  if(error)throw error;
  if(data?.account_state && typeof data.account_state.balance==='number'){
-  state=data.account_state; if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC']; if(!state.holdings||typeof state.holdings!=='object')state.holdings={}; if(!Array.isArray(state.history))state.history=[]; if(!state.propertyHoldings||typeof state.propertyHoldings!=='object')state.propertyHoldings={}; if(!state.virtualCalendarStart)state.virtualCalendarStart=Date.now();
+  state=data.account_state; if(!Array.isArray(state.virtualLoans))state.virtualLoans=[]; if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC']; if(!state.holdings||typeof state.holdings!=='object')state.holdings={}; if(!Array.isArray(state.history))state.history=[]; if(!state.propertyHoldings||typeof state.propertyHoldings!=='object')state.propertyHoldings={}; if(!state.virtualCalendarStart)state.virtualCalendarStart=Date.now();
  }else{await saveCloudState(true);}
  localStorage.setItem('dregod_global_paper_v3',JSON.stringify(state));renderAll();selectAsset(selected);
 }
