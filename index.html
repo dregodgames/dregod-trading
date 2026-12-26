@@ -83,6 +83,7 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
      <button class="tab" onclick="categorySelect('Global',this)">Global</button>
      <button class="tab" onclick="categorySelect('Crypto',this)">Crypto</button>
      <button class="tab" onclick="categorySelect('Forex',this)">Forex</button>
+     <button class="tab" onclick="categorySelect('Property',this)">Property</button>
      <button class="tab" onclick="categorySelect('Watchlist',this)">★ Watchlist</button>
     </div></div>
     <div class="tools"><input class="search" id="search" placeholder="Search company / symbol..." oninput="renderMarkets()">
@@ -424,7 +425,7 @@ function renderMarkets(){
  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));if(sort==='priceHigh')list.sort((a,b)=>inrPrice(b.id,prices[b.id])-inrPrice(a.id,prices[a.id]));if(sort==='priceLow')list.sort((a,b)=>inrPrice(a.id,prices[a.id])-inrPrice(b.id,prices[b.id]));if(sort==='change')list.sort((a,b)=>changes[b.id]-changes[a.id]);
  document.getElementById('marketRows').innerHTML=list.map(a=>{let c=changes[a.id],star=state.watchlist.includes(a.id);return `<tr class="assetrow" onclick="selectAsset('${a.id}')"><td><span class="watch" title="Toggle watchlist" onclick="event.stopPropagation();toggleWatch('${a.id}')">${star?'★':'☆'}</span></td><td><b>${safe(a.name)}</b><div class="symbol">${safe(a.id)}</div><div class="country">${safe(a.market)} · ${safe(a.currency)}</div></td><td>${nativeMoney(a,prices[a.id])}</td><td class="${c>=0?'green':'red'}">${c>=0?'+':''}${c.toFixed(2)}%</td><td>${safe(a.exchange)}</td></tr>`;}).join('')||'<tr><td colspan="5" class="empty">No company or asset found.</td></tr>';
 }
-function categorySelect(c,btn){category=c;document.querySelectorAll('#markets .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMarkets();}
+function categorySelect(c,btn){document.querySelectorAll('#markets .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(c==='Property'){category='All';renderMarkets();const panel=document.getElementById('propertyMarket');if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.style.outline='1px solid #00d5e8';setTimeout(()=>panel.style.outline='',1400);}return;}category=c;renderMarkets();}
 function toggleWatch(id){let i=state.watchlist.indexOf(id);if(i>=0)state.watchlist.splice(i,1);else state.watchlist.push(id);save();renderMarkets();}
 function selectAsset(id){selected=id;const a=getAsset(id);document.getElementById('selectedName').textContent=a.name+' ('+id+') · '+a.market;document.getElementById('chartName').textContent=a.name+' / '+id;document.getElementById('limitPrice').value=prices[id];updateChart();estimate();}
 function setSide(s){side=s;document.getElementById('buyTab').className=s==='Buy'?'buyactive':'';document.getElementById('sellTab').className=s==='Sell'?'sellactive':'';document.getElementById('tradeButton').textContent=s==='Buy'?'BUY VIRTUALLY':'SELL VIRTUALLY';document.getElementById('tradeButton').style.background=s==='Buy'?'var(--yellow)':'var(--red)';estimate();}
@@ -460,34 +461,23 @@ const src=photos[p.id]||photos.PROP_HOUSE;
 return '<img class="propertyart" src="'+src+'" alt="'+safe(p.name)+' property photo" loading="eager" onerror="this.onerror=null;this.src=&quot;https://placehold.co/900x420/182633/eaecef?text=Property+Photo&quot;">';
 }
 function renderPropertyMarket(){
-const cards=document.getElementById('propertyCards');
-if(!cards)return;
+const cards=document.getElementById('propertyCards');if(!cards)return;
 cards.innerHTML=propertyListings.map(p=>{
-const h=state.propertyHoldings[p.id]||{qty:0,avg:0,rented:false};
-const owned=h.qty||0;
-const rent=Math.round(p.price*.02);
-return '<article class="propertycard">'+propertyArt(p)+
-'<div class="propertytype">'+safe(p.type)+'</div><h4>'+safe(p.name)+'</h4><div class="muted">'+safe(p.location)+'</div><div class="propertyprice">'+moneyINR(p.price)+'</div><p>'+safe(p.description)+'</p>'+
-'<div class="metricline"><span class="tiny">Owned: '+qtyfmt(owned)+' unit(s)</span><button type="button" onclick="tradeProperty(&quot;'+p.id+'&quot;,&quot;Buy&quot;)">BUY</button></div>'+
-'<div class="renttag">Estimated demo rent: '+moneyINR(rent)+'/unit/month</div></article>';
+const h=state.propertyHoldings[p.id]||{qty:0,avg:0,rented:false},owned=h.qty||0,rent=Math.round(p.price*.02);
+return '<article class="propertycard">'+propertyArt(p)+'<div class="propertytype">'+safe(p.type)+'</div><h4>'+safe(p.name)+'</h4><div class="muted">'+safe(p.location)+'</div><div class="propertyprice">'+moneyINR(p.price)+'</div><p>'+safe(p.description)+'</p><div class="metricline"><span class="tiny">Owned: '+qtyfmt(owned)+' unit(s)</span><button type="button" onclick="tradeProperty(\''+p.id+'\',\'Buy\')">BUY</button></div><div class="renttag">Estimated demo rent: '+moneyINR(rent)+'/unit/month</div></article>';
 }).join('');
 const rows=[];
 propertyListings.forEach(p=>{
-const h=state.propertyHoldings[p.id];
-if(!h||h.qty<=0)return;
+const h=state.propertyHoldings[p.id];if(!h||h.qty<=0)return;
 const value=h.qty*p.price,cost=h.qty*h.avg,pnl=value-cost;
-const rentActions=h.rented
-? '<span class="green">Rented out</span><br><button type="button" class="rentbtn" onclick="togglePropertyRent(&quot;'+p.id+'&quot;)">Stop rent</button>'
-: '<span class="muted">Not rented</span><br><button type="button" class="rentbtn" onclick="togglePropertyRent(&quot;'+p.id+'&quot;)">Rent out</button>';
-rows.push('<tr><td><b>'+safe(p.name)+'</b><div class="symbol">'+safe(p.type)+'</div></td><td>'+qtyfmt(h.qty)+'</td><td>'+moneyINR(h.avg)+'</td><td>'+moneyINR(value)+'</td><td class="'+(pnl>=0?'green':'red')+'">'+moneyINR(pnl)+'</td><td>'+rentActions+
-'<br><button type="button" class="collectbtn" onclick="collectPropertyRent(&quot;'+p.id+'&quot;)">Collect 1 month</button><br><button type="button" class="sellproperty" onclick="tradeProperty(&quot;'+p.id+'&quot;,&quot;Sell&quot;)">SELL 1</button></td></tr>');
+const rentActions=h.rented?'<span class="green">Rented out</span><br><button type="button" class="rentbtn" onclick="togglePropertyRent(\''+p.id+'\')">Stop rent</button>':'<span class="muted">Not rented</span><br><button type="button" class="rentbtn" onclick="togglePropertyRent(\''+p.id+'\')">Rent out</button>';
+rows.push('<tr><td><b>'+safe(p.name)+'</b><div class="symbol">'+safe(p.type)+'</div></td><td>'+qtyfmt(h.qty)+'</td><td>'+moneyINR(h.avg)+'</td><td>'+moneyINR(value)+'</td><td class="'+(pnl>=0?'green':'red')+'">'+moneyINR(pnl)+'</td><td>'+rentActions+'<br><button type="button" class="collectbtn" onclick="collectPropertyRent(\''+p.id+'\')">Collect 1 month</button><br><button type="button" class="sellproperty" onclick="tradeProperty(\''+p.id+'\',\'Sell\')">SELL 1</button></td></tr>');
 });
-const propertyRows=document.getElementById('propertyRows');
-if(propertyRows)propertyRows.innerHTML=rows.join('')||'<tr><td colspan="6" class="empty">No virtual properties yet. Buy a demo property to begin.</td></tr>';
+const propertyRows=document.getElementById('propertyRows');if(propertyRows)propertyRows.innerHTML=rows.join('')||'<tr><td colspan="6" class="empty">No virtual properties yet. Buy a demo property to begin.</td></tr>';
 }
 function togglePropertyRent(id){const h=state.propertyHoldings[id];if(!h||h.qty<1)return;h.rented=!h.rented;save();renderPropertyMarket();}
 function collectPropertyRent(id){const p=propertyListings.find(x=>x.id===id),h=state.propertyHoldings[id];if(!p||!h||!h.rented||h.qty<1){alert('First buy the property and turn on Rent out.');return;}const amount=Math.round(p.price*.02)*h.qty;state.balance+=amount;state.history.unshift({id:p.id,name:p.name+' rent',market:'Property Rent',currency:'INR',side:'Rent',qty:h.qty,price:amount/Math.max(1,h.qty),total:amount,date:new Date().toLocaleString()});save();renderAll();alert('Demo monthly rent credited: '+moneyINR(amount));}
-function tradeProperty(id,side){const p=propertyListings.find(x=>x.id===id);if(!p)return;const h=state.propertyHoldings[id]||{qty:0,avg:0};if(side==='Buy'){if(state.balance<p.price){alert('Not enough virtual balance to buy this property.');return;}h.avg=(h.qty*h.avg+p.price)/(h.qty+1);h.qty+=1;state.balance-=p.price;}else{if(h.qty<1){alert('You do not own this virtual property.');return;}if(h.rented){alert('Stop renting this property before selling it.');return;}h.qty-=1;state.balance+=p.price;if(h.qty===0)h.avg=0;}state.propertyHoldings[id]=h;state.history.unshift({id:p.id,name:p.name,market:'Property',currency:'INR',side,qty:1,price:p.price,total:p.price,date:new Date().toLocaleString()});save();renderAll();}
+function tradeProperty(id,side){const p=propertyListings.find(x=>x.id===id);if(!p){alert('Property not found.');return;}if(!state.propertyHoldings)state.propertyHoldings={};const h=state.propertyHoldings[id]||{qty:0,avg:0,rented:false};if(side==='Buy'){const balance=Number(state.balance)||0;if(balance<p.price){alert('Not enough virtual balance. Available: '+moneyINR(balance)+' · Required: '+moneyINR(p.price));return;}h.avg=((h.qty*h.avg)+p.price)/(h.qty+1);h.qty=Number(h.qty||0)+1;state.balance=balance-p.price;}else{if(h.qty<1){alert('You do not own this virtual property.');return;}if(h.rented){alert('Stop renting this property before selling it.');return;}h.qty-=1;state.balance=Number(state.balance||0)+p.price;if(h.qty===0)h.avg=0;}state.propertyHoldings[id]=h;state.history.unshift({id:p.id,name:p.name,market:'Property',currency:'INR',side,qty:1,price:p.price,total:p.price,date:new Date().toLocaleString()});save();renderAll();alert(side==='Buy'?'Property bought successfully in demo!':'Property sold successfully in demo!');}
 function renderAll(){renderMarkets();renderPortfolio();renderHistory();renderPropertyMarket();}
 function lesson(i){let el=document.querySelectorAll('.lessonbody')[i];el.style.display=el.style.display==='block'?'none':'block';}
 function periodSelect(p,btn){period=p;document.querySelectorAll('.charttop .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateChart();}
