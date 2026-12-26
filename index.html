@@ -409,6 +409,7 @@ async function handleAuthChange(){
 async function logoutAccount(){await saveCloudState();await sharedDB.auth.signOut();currentUser=null;updateAccountButton();const el=document.getElementById('saveStatus');if(el)el.textContent='Logged out. This device keeps its last local copy.';}
 
 function save(){
+ if(Array.isArray(state.history)&&state.history.length>10)state.history=state.history.slice(0,10);
  try{
   localStorage.setItem('dregod_global_paper_v3',JSON.stringify(state));
   const el=document.getElementById('saveStatus');
@@ -473,13 +474,13 @@ function executeTrade(){
  else{if(q>h.qty+1e-10){alert('You do not have enough virtual units to sell.');return;}h.qty=Math.max(0,h.qty-q);state.balance+=total;if(h.qty<1e-10){h.qty=0;h.avg=0;}}
  state.holdings[selected]=h;state.history.unshift({id:selected,name:a.name,market:a.market,currency:a.currency,side,qty:q,price:p,total,date:new Date().toLocaleString()});save();document.getElementById('quantity').value='';document.getElementById('tradeMessage').textContent=side+' paper order recorded. No real order was sent.';renderAll();estimate();
 }
-function renderPortfolio(){
+function renderPortfolio(){if(Array.isArray(state.history)&&state.history.length>10){state.history=state.history.slice(0,10);save();}
  let total=0,invested=0,rows=[];
  Object.entries(state.holdings).forEach(([id,h])=>{if(h.qty<=0)return;let a=getAsset(id);if(!a)return;let val=h.qty*inrPrice(id,prices[id]),cost=h.qty*h.avg,pnl=val-cost;total+=val;invested+=cost;rows.push(`<tr><td><b>${safe(id)}</b><div class="symbol">${safe(a.name)}</div></td><td>${qtyfmt(h.qty)}</td><td>${moneyINR(h.avg)}</td><td>${moneyINR(val)}</td><td class="${pnl>=0?'green':'red'}">${moneyINR(pnl)}</td></tr>`);});
  document.getElementById('portfolioRows').innerHTML=rows.join('')||'<tr><td colspan="5" class="empty">No virtual holdings yet. Select an asset to practise.</td></tr>';
  let pnl=total-invested;document.getElementById('balance').textContent=moneyINR(state.balance);document.getElementById('portfolioValue').textContent=moneyINR(total);document.getElementById('pnl').textContent=moneyINR(pnl);document.getElementById('pnl').className='big '+(pnl>=0?'green':'red');document.getElementById('tradeCount').textContent=state.history.length;
 }
-function renderHistory(){document.getElementById('historyRows').innerHTML=state.history.slice(0,50).map(h=>`<tr><td><b>${safe(h.id)}</b><div class="symbol">${safe(h.date)}</div></td><td class="${h.side==='Buy'?'green':'red'}">${h.side}</td><td>${qtyfmt(h.qty)}</td><td>${nativeMoney({currency:h.currency},h.price)}</td><td>${moneyINR(h.total)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No trades yet.</td></tr>';}
+function renderHistory(){document.getElementById('historyRows').innerHTML=state.history.slice(0,10).map(h=>`<tr><td><b>${safe(h.id)}</b><div class="symbol">${safe(h.date)}</div></td><td class="${h.side==='Buy'?'green':'red'}">${h.side}</td><td>${qtyfmt(h.qty)}</td><td>${nativeMoney({currency:h.currency},h.price)}</td><td>${moneyINR(h.total)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No trades yet.</td></tr>';}
 function propertyArt(p){
 const photos={
 PROP_FLAT:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85',
