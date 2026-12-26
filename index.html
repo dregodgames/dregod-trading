@@ -129,6 +129,15 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
   <div class="lesson" onclick="lesson(4)"><b>05. Profit और Loss क्या हैं?</b><p>Understanding P&amp;L</p><div class="lessonbody">Portfolio का unrealised P&amp;L वर्तमान अनुमानित मूल्य और औसत खरीद लागत के अंतर से निकलता है। यह वास्तविक लाभ या निवेश परिणाम नहीं है।</div></div>
   <div class="lesson" onclick="lesson(5)"><b>06. Currency और FX conversion</b><p>Why foreign prices differ</p><div class="lessonbody">US stocks आमतौर पर USD, UK stocks GBP और जापानी stocks JPY में quote हो सकते हैं। इस demo में स्थिर अनुमानित conversion rates उपयोग किए गए हैं; ये live exchange rates नहीं हैं।</div></div>
  </div></section>
+
+ <section id="adminCreditPanel" class="box" style="display:none;margin:18px 0;padding:16px;border:1px solid #00d5e8">
+  <h3 style="color:#00d5e8;margin-top:0">ADMIN · ADD VIRTUAL MONEY</h3>
+  <p class="muted">Admin-only control. Credits demo balance in INR; no real money.</p>
+  <label class="tiny" for="creditUsername">User username</label><input id="creditUsername" maxlength="24" placeholder="Enter exact username" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;background:#10151c;color:#fff;border:1px solid #303b49;border-radius:6px">
+  <label class="tiny" for="creditAmount">Amount (₹)</label><input id="creditAmount" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Enter amount" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;background:#10151c;color:#fff;border:1px solid #303b49;border-radius:6px">
+  <button id="creditSubmit" onclick="adminCreditBalance()" style="padding:11px 16px;background:#00d5e8;color:#001318;border:0;border-radius:6px;font-weight:bold;cursor:pointer">ADD VIRTUAL MONEY</button>
+  <div id="creditMessage" class="tiny" style="margin-top:10px" aria-live="polite"></div>
+ </section>
  <div class="tools" style="margin-top:18px"><button class="secondary" onclick="exportCSV()">Download Trade History CSV</button><button class="secondary" onclick="resetAccount()">Reset Demo Account</button></div>
 </main>
 <div class="authback" id="authBack" onclick="if(event.target===this)closeAuth()"><div class="authbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;color:#00d5e8">DREGOD ACCOUNT</h2><button class="authsecondary" onclick="closeAuth()">✕</button></div><p class="authhint">Create an account to keep your virtual balance, holdings, trades and watchlist saved online and available on other devices.</p><label class="tiny">Username</label><input id="authUsername" autocomplete="username" maxlength="24" placeholder="Choose a username"><label class="tiny">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"><div class="authmsg" id="authMessage"></div><button class="authmain" id="authSubmit" onclick="submitAuth()">Create Account</button><button class="authsecondary" id="authMode" onclick="toggleAuthMode()">I already have an account</button><p class="authhint" style="margin-top:14px">Username/password account. Use a password you can keep safe. This demo login currently has no email-based password recovery. Keep a backup too.</p></div></div>
@@ -316,7 +325,29 @@ function openAuth(){if(currentUser){if(confirm('Log out of your DREGOD account?'
 function closeAuth(){document.getElementById('authBack').style.display='none';}
 function toggleAuthMode(){authMode=authMode==='signup'?'login':'signup';document.getElementById('authSubmit').textContent=authMode==='signup'?'Create Account':'Login';document.getElementById('authMode').textContent=authMode==='signup'?'I already have an account':'Create a new account';document.getElementById('authMessage').textContent='';}
 function authMessage(t,isError=false){const e=document.getElementById('authMessage');e.textContent=t;e.style.color=isError?'#ff6b6b':'#00d5e8';}
-function updateAccountButton(){const b=document.getElementById('accountButton');if(b)b.textContent=currentUser?'● '+(currentUser.user_metadata?.username||'ACCOUNT')+' · LOG OUT':'● LOGIN / SIGN UP';}
+function updateAccountButton(){const b=document.getElementById('accountButton');if(b)b.textContent=currentUser?'● '+(currentUser.user_metadata?.username||'ACCOUNT')+' · LOG OUT':'● LOGIN / SIGN UP';updateAdminPanel();}
+function updateAdminPanel(){
+ const panel=document.getElementById('adminCreditPanel');
+ if(panel)panel.style.display=currentUser&&currentUser.id==='1b7ca12b-f55f-4ba3-b9e0-75830958435f'?'block':'none';
+}
+async function adminCreditBalance(){
+ const message=document.getElementById('creditMessage');
+ const button=document.getElementById('creditSubmit');
+ if(!currentUser||currentUser.id!=='1b7ca12b-f55f-4ba3-b9e0-75830958435f'){if(message)message.textContent='Not authorized.';return;}
+ const username=document.getElementById('creditUsername').value.trim().toLowerCase();
+ const amount=Number(document.getElementById('creditAmount').value);
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){message.textContent='Enter a valid username (3–24 letters, numbers or underscore).';return;}
+ if(!Number.isFinite(amount)||amount<=0||amount>1000000000){message.textContent='Enter a valid amount greater than ₹0.';return;}
+ button.disabled=true;button.textContent='PLEASE WAIT…';message.textContent='Processing secure admin credit…';
+ try{
+  const {data,error}=await sharedDB.rpc('admin_credit_paper_balance',{p_username:username,p_amount:amount});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  message.textContent='Success: ₹'+Number(result.credited).toLocaleString('en-IN')+' added to '+result.username+'. New virtual balance: ₹'+Number(result.balance).toLocaleString('en-IN')+'.';
+  document.getElementById('creditAmount').value='';
+ }catch(e){message.textContent=e.message||'Credit failed. Please try again.';}
+ finally{button.disabled=false;button.textContent='ADD VIRTUAL MONEY';}
+}
 async function submitAuth(){
  const username=document.getElementById('authUsername').value.trim().toLowerCase();
  const password=document.getElementById('authPassword').value;
