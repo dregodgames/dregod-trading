@@ -124,7 +124,7 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
 <div class="tour-panel" id="propertyTourPanel">
  <div class="tour-head"><div><b>3D LUXURY VILLA · WALKTHROUGH</b><div class="tiny">First-person virtual tour · Demo property</div></div><button type="button" onclick="togglePropertyTour(false)">CLOSE TOUR</button></div>
  <div class="tour-stage" id="propertyTourStage">
-  <div class="tour-crosshair"></div>
+  <div class="tour-crosshair"></div><div id="tourLoadStatus" style="position:absolute;top:12px;left:12px;background:#06101bcc;color:#fff;padding:7px 10px;border-radius:5px;font-size:11px;z-index:2">3D villa ready to load</div>
   <div class="tour-joystick" id="tourJoystick"><div class="tour-stick" id="tourStick"></div></div>
   <div class="tour-mobile-note">Swipe screen to look around</div>
  </div>
@@ -819,67 +819,73 @@ function signPropertyDeed(){if(!pendingDemoDeed)return;const canvas=document.get
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-let tourRenderer=null,tourScene=null,tourCamera=null,tourFrame=0,tourReady=false,tourActive=false;
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+let tourRenderer=null,tourScene=null,tourCamera=null,tourFrame=0,tourReady=false,tourActive=false,tourHouse=null;
 const tourKeys={};let tourYaw=0,tourPitch=0,tourMove={x:0,y:0},tourTouch=null,tourPointer=false;
-const tourStage=()=>document.getElementById('propertyTourStage');
-function tourMat(color,roughness=.8){return new THREE.MeshStandardMaterial({color,roughness});}
-function tourBox(parent,x,y,z,w,h,d,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-function buildVilla(){
- tourScene=new THREE.Scene();tourScene.background=new THREE.Color(0x9ab8c8);tourScene.fog=new THREE.Fog(0x9ab8c8,24,62);
- tourCamera=new THREE.PerspectiveCamera(74,1,.1,100);tourCamera.position.set(0,1.65,8);
- tourScene.add(new THREE.HemisphereLight(0xd9edff,0x65533d,2.0));
- const sun=new THREE.DirectionalLight(0xffe2b5,2.3);sun.position.set(-7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);tourScene.add(sun);
- const floor=tourMat(0x9b8063),wall=tourMat(0xe8e1d4),dark=tourMat(0x55473c),wood=tourMat(0x80583b),glass=new THREE.MeshStandardMaterial({color:0x79c8e8,roughness:.18,metalness:.1,transparent:true,opacity:.42}),white=tourMat(0xf5f1e8),green=tourMat(0x2f6b46);
- tourBox(tourScene,0,-.12,0,20,.24,18,floor);
- // Exterior shell and open front entrance
- tourBox(tourScene,0,1.65,-9,20,3.3,.25,wall);tourBox(tourScene,-10,1.65,0,.25,3.3,18,wall);tourBox(tourScene,10,1.65,0,.25,3.3,18,wall);tourBox(tourScene,0,3.3,0,20,.18,18,dark);
- // Internal room partitions with broad walk-through openings
- tourBox(tourScene,-3.2,1.5,-2.5,.16,3,5,wall);tourBox(tourScene,3.2,1.5,-2.5,.16,3,5,wall);
- tourBox(tourScene,0,1.5,-5.2,6.4,3,.16,wall);
- tourBox(tourScene,0,1.5,3.1,6.4,3,.16,wall);
- // windows
- tourBox(tourScene,-9.82,1.9,-3, .05,1.5,3,glass);tourBox(tourScene,9.82,1.9,3,.05,1.5,3,glass);
- // living room sofa, table, TV
- tourBox(tourScene,-6,.48,4.7,3.2,.65,1.15,wood);tourBox(tourScene,-6,1.05,5.15,3.2,.65,.22,white);
- tourBox(tourScene,-5,.28,2.3,1.7,.12,1.1,dark);tourBox(tourScene,-5,1.1,-.2,2,.95,.12,dark);
- // dining table and chairs
- tourBox(tourScene,0,.85,1.4,2.3,.14,1.3,wood);
- for(const x of [-.8,.8])for(const z of [.35,2.45]){tourBox(tourScene,x,.48,z,.55,.75,.55,dark);}
- // kitchen counters/cabinets
- tourBox(tourScene,6,.55,-5.9,5,.9,1.2,wood);tourBox(tourScene,6,1.45,-6.4,5,1.2,.25,white);
- for(let x=4;x<9;x+=1.2)tourBox(tourScene,x,2.25,-8.65,1,.9,.55,white);
- // bedroom bed and bedside units
- tourBox(tourScene,6,.38,4.6,3.2,.5,4,white);tourBox(tourScene,6,.72,3.2,3.2,.22,1.2,wood);
- tourBox(tourScene,4.1,.42,2.6,.65,.8,.65,wood);tourBox(tourScene,7.9,.42,2.6,.65,.8,.65,wood);
- // bathroom fixtures
- tourBox(tourScene,-6,.45,-6.8,2.4,.9,1.4,white);tourBox(tourScene,-8.3,.5,-7.5,1.1,1,.9,white);
- // rugs and plants
- tourBox(tourScene,-5,.015,3.7,4,.035,2.6,tourMat(0x526b72));
- for(const [x,z] of [[-8,7],[8,7],[-8,-7],[8,-7]]){tourBox(tourScene,x,.65,z,.65,1.3,.65,wood);const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,12,10),green);crown.position.set(x,2,z);tourScene.add(crown);}
- // entrance pathway / outdoor lawn
- tourBox(tourScene,0,-.28,12,24,.08,8,green);
+const stage=()=>document.getElementById('propertyTourStage');
+const MODEL_URL='https://cdn.mint.gg/owned-artifacts/21c351d134735c05c0e1778128b6f0133307e65de63b76575ed2e11d749f05e5';
+function mat(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness});}
+function addTree(x,z,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,4.4,10),mat(0x58402d));trunk.position.y=2.2;trunk.castShadow=true;g.add(trunk);
+ const greens=[0x234a32,0x315d3a,0x426b3f,0x274d35];
+ for(let i=0;i<8;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35+Math.random()*.65,2),mat(greens[i%4]));crown.position.set((Math.random()-.5)*2.5,4.1+Math.random()*2.8,(Math.random()-.5)*2.5);crown.scale.y=.9;crown.castShadow=true;g.add(crown);}
+ tourScene.add(g);
 }
-function resizeTour(){if(!tourRenderer||!tourStage())return;const r=tourStage().getBoundingClientRect();tourRenderer.setSize(r.width,r.height,false);tourCamera.aspect=r.width/r.height;tourCamera.updateProjectionMatrix();}
-function tourLoop(){if(!tourActive)return;tourFrame=requestAnimationFrame(tourLoop);const forward=(tourKeys.KeyW?1:0)-(tourKeys.KeyS?1:0)+tourMove.y,right=(tourKeys.KeyD?1:0)-(tourKeys.KeyA?1:0)+tourMove.x;const len=Math.hypot(forward,right)||1,speed=(tourKeys.ShiftLeft||tourKeys.ShiftRight)?0.13:.075;const dir=new THREE.Vector3(-Math.sin(tourYaw),0,-Math.cos(tourYaw));const side=new THREE.Vector3(Math.cos(tourYaw),0,-Math.sin(tourYaw));tourCamera.position.addScaledVector(dir,forward/len*speed*Math.min(1,Math.hypot(forward,right)));tourCamera.position.addScaledVector(side,right/len*speed*Math.min(1,Math.hypot(forward,right)));tourCamera.position.x=THREE.MathUtils.clamp(tourCamera.position.x,-9.1,9.1);tourCamera.position.z=THREE.MathUtils.clamp(tourCamera.position.z,-8.2,15);tourCamera.position.y=1.65;tourCamera.rotation.order='YXZ';tourCamera.rotation.set(tourPitch,tourYaw,0);tourRenderer.render(tourScene,tourCamera);}
-function setupTourControls(){
- const stage=tourStage();
- stage.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&stage.requestPointerLock)stage.requestPointerLock();});
- document.addEventListener('pointerlockchange',()=>{tourPointer=document.pointerLockElement===stage;});
- document.addEventListener('mousemove',e=>{if(tourPointer){tourYaw-=e.movementX*.0022;tourPitch=THREE.MathUtils.clamp(tourPitch-e.movementY*.0022,-1.35,1.35);}});
+function addShrub(x,z,scale=1){
+ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,2),mat(0x315d39));m.position.set(x,.5,z);m.scale.set(scale,scale*.85,scale);m.castShadow=true;tourScene.add(m);
+}
+function buildEnvironment(){
+ tourScene=new THREE.Scene();tourScene.background=new THREE.Color(0xa7bdca);tourScene.fog=new THREE.Fog(0xa7bdca,45,125);
+ tourCamera=new THREE.PerspectiveCamera(72,1,.1,180);tourCamera.position.set(0,1.68,18);
+ tourScene.add(new THREE.HemisphereLight(0xeaf4ff,0x526047,1.75));
+ const sun=new THREE.DirectionalLight(0xffe4c0,2.7);sun.position.set(-24,32,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;tourScene.add(sun);
+ const lawn=new THREE.Mesh(new THREE.PlaneGeometry(140,140),mat(0x345b37));lawn.rotation.x=-Math.PI/2;lawn.position.y=-.08;lawn.receiveShadow=true;tourScene.add(lawn);
+ const driveway=new THREE.Mesh(new THREE.PlaneGeometry(9,24),mat(0x777a78));driveway.rotation.x=-Math.PI/2;driveway.position.set(0,-.045,18);tourScene.add(driveway);
+ const pathMat=mat(0xb9b5a8);for(let i=0;i<8;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,1.2),pathMat);p.position.set(0,.02,13-i*1.65);p.receiveShadow=true;tourScene.add(p);}
+ const pool=new THREE.Mesh(new THREE.BoxGeometry(7,.35,10),mat(0x6aaec1,.18));pool.position.set(15,-.02,2);tourScene.add(pool);
+ const poolEdge=new THREE.Mesh(new THREE.BoxGeometry(7.8,.22,10.8),mat(0xd0c7b5));poolEdge.position.set(15,-.13,2);tourScene.add(poolEdge);
+ for(const [x,z,s] of [[-20,-15,1.6],[21,-17,1.8],[-22,17,1.5],[23,18,1.4],[-16,30,1.3],[17,34,1.5]])addTree(x,z,s);
+ for(let i=0;i<13;i++){addShrub(-11+i*1.8,9+(i%2)*.8,.7+Math.random()*.35);addShrub(-12+i*1.9,-10-(i%2),.65);}
+ // low perimeter hedge and warm garden bollards
+ for(let i=0;i<16;i++){addShrub(-23+i*3.05,-25,.9);addShrub(-23+i*3.05,25,.9);}
+ for(const x of [-8,-4,4,8]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.8,10),mat(0x303538));post.position.set(x,.4,12);tourScene.add(post);const lamp=new THREE.PointLight(0xffd39a,.5,5);lamp.position.set(x,.9,12);tourScene.add(lamp);}
+}
+async function loadVilla(){
+ const status=document.getElementById('tourLoadStatus');status.textContent='Loading real 3D villa model…';
+ const loader=new GLTFLoader();
+ const gltf=await loader.loadAsync(MODEL_URL);
+ tourHouse=gltf.scene;
+ const box=new THREE.Box3().setFromObject(tourHouse),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const scale=16/Math.max(size.x,size.z);tourHouse.scale.setScalar(scale);
+ tourHouse.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+ tourHouse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true;}}});
+ tourScene.add(tourHouse);
+ status.textContent='3D villa loaded · CC0 model with embedded PBR textures';
+}
+function resizeTour(){if(!tourRenderer||!stage())return;const r=stage().getBoundingClientRect();tourRenderer.setSize(r.width,r.height,false);tourCamera.aspect=r.width/r.height;tourCamera.updateProjectionMatrix();}
+function loop(){if(!tourActive)return;tourFrame=requestAnimationFrame(loop);const f=(tourKeys.KeyW?1:0)-(tourKeys.KeyS?1:0)+tourMove.y,r=(tourKeys.KeyD?1:0)-(tourKeys.KeyA?1:0)+tourMove.x,len=Math.hypot(f,r)||1,speed=(tourKeys.ShiftLeft||tourKeys.ShiftRight)?.15:.085;const forward=new THREE.Vector3(-Math.sin(tourYaw),0,-Math.cos(tourYaw)),side=new THREE.Vector3(Math.cos(tourYaw),0,-Math.sin(tourYaw));tourCamera.position.addScaledVector(forward,f/len*speed);tourCamera.position.addScaledVector(side,r/len*speed);tourCamera.position.x=THREE.MathUtils.clamp(tourCamera.position.x,-28,28);tourCamera.position.z=THREE.MathUtils.clamp(tourCamera.position.z,-29,35);tourCamera.position.y=1.68;tourCamera.rotation.order='YXZ';tourCamera.rotation.set(tourPitch,tourYaw,0);tourRenderer.render(tourScene,tourCamera);}
+function setupControls(){
+ const el=stage();el.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&el.requestPointerLock)el.requestPointerLock();});
+ document.addEventListener('pointerlockchange',()=>tourPointer=document.pointerLockElement===el);
+ document.addEventListener('mousemove',e=>{if(tourPointer){tourYaw-=e.movementX*.0022;tourPitch=THREE.MathUtils.clamp(tourPitch-e.movementY*.0022,-1.25,1.25);}});
  window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))tourKeys[e.code]=true;});
  window.addEventListener('keyup',e=>tourKeys[e.code]=false);
- stage.addEventListener('touchstart',e=>{if(e.target.closest('#tourJoystick'))return;const t=e.changedTouches[0];tourTouch={x:t.clientX,y:t.clientY};},{passive:true});
- stage.addEventListener('touchmove',e=>{if(!tourTouch)return;const t=e.changedTouches[0],dx=t.clientX-tourTouch.x,dy=t.clientY-tourTouch.y;tourYaw-=dx*.004;tourPitch=THREE.MathUtils.clamp(tourPitch-dy*.004,-1.35,1.35);tourTouch={x:t.clientX,y:t.clientY};},{passive:true});
- stage.addEventListener('touchend',()=>tourTouch=null,{passive:true});
+ el.addEventListener('touchstart',e=>{if(e.target.closest('#tourJoystick'))return;const t=e.changedTouches[0];tourTouch={x:t.clientX,y:t.clientY};},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!tourTouch)return;const t=e.changedTouches[0],dx=t.clientX-tourTouch.x,dy=t.clientY-tourTouch.y;tourYaw-=dx*.004;tourPitch=THREE.MathUtils.clamp(tourPitch-dy*.004,-1.25,1.25);tourTouch={x:t.clientX,y:t.clientY};},{passive:true});
+ el.addEventListener('touchend',()=>tourTouch=null,{passive:true});
  const joy=document.getElementById('tourJoystick'),stick=document.getElementById('tourStick');
- function joyMove(e){const r=joy.getBoundingClientRect(),p=e.touches?e.touches[0]:e,dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),d=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*d,y=Math.sin(a)*d;stick.style.transform='translate('+x+'px,'+y+'px)';tourMove={x:x/36,y:-y/36};}
- function joyEnd(){tourMove={x:0,y:0};stick.style.transform='translate(0,0)';}
- joy.addEventListener('touchstart',e=>{e.preventDefault();joyMove(e);},{passive:false});joy.addEventListener('touchmove',e=>{e.preventDefault();joyMove(e);},{passive:false});joy.addEventListener('touchend',joyEnd);
+ function move(e){const p=e.touches?e.touches[0]:e,r=joy.getBoundingClientRect(),dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),d=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*d,y=Math.sin(a)*d;stick.style.transform='translate('+x+'px,'+y+'px)';tourMove={x:x/36,y:-y/36};}
+ function stop(){tourMove={x:0,y:0};stick.style.transform='translate(0,0)';}
+ joy.addEventListener('touchstart',e=>{e.preventDefault();move(e);},{passive:false});joy.addEventListener('touchmove',e=>{e.preventDefault();move(e);},{passive:false});joy.addEventListener('touchend',stop);
 }
-window.togglePropertyTour=function(force){
- const panel=document.getElementById('propertyTourPanel');const open=force===false?false:!panel.classList.contains('open');panel.classList.toggle('open',open);
- if(open&&!tourReady){try{buildVilla();tourRenderer=new THREE.WebGLRenderer({antialias:true});tourRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));tourRenderer.shadowMap.enabled=true;tourRenderer.shadowMap.type=THREE.PCFSoftShadowMap;tourStage().prepend(tourRenderer.domElement);setupTourControls();tourReady=true;}catch(err){panel.insertAdjacentHTML('beforeend','<p style="padding:12px;color:#ff7777">3D viewer start nahi ho paya. Browser WebGL support check karein.</p>');console.error(err);return;}}
- tourActive=open;if(open){resizeTour();cancelAnimationFrame(tourFrame);tourLoop();}else{cancelAnimationFrame(tourFrame);if(document.pointerLockElement)document.exitPointerLock();}
+window.togglePropertyTour=async function(force){
+ const panel=document.getElementById('propertyTourPanel'),open=force===false?false:!panel.classList.contains('open');panel.classList.toggle('open',open);
+ if(open&&!tourReady){
+  try{buildEnvironment();tourRenderer=new THREE.WebGLRenderer({antialias:true});tourRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));tourRenderer.shadowMap.enabled=true;tourRenderer.shadowMap.type=THREE.PCFSoftShadowMap;stage().prepend(tourRenderer.domElement);setupControls();resizeTour();await loadVilla();tourReady=true;}
+  catch(err){const status=document.getElementById('tourLoadStatus');status.textContent='3D asset load failed. Please refresh and try again. '+(err.message||'');console.error('DREGOD villa model load:',err);return;}
+ }
+ tourActive=open;if(open){resizeTour();cancelAnimationFrame(tourFrame);loop();}else{cancelAnimationFrame(tourFrame);if(document.pointerLockElement)document.exitPointerLock();}
 };
 window.addEventListener('resize',resizeTour);
 </script></body>
