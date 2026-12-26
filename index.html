@@ -62,6 +62,14 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
   <div><b>✓ Auto Save ON</b><div class="tiny" id="saveStatus">Your virtual balance, holdings, trades and watchlist save in this browser.</div><div class="tiny" id="priceSyncStatus">Connecting to shared demo prices…</div></div>
   <div class="saveactions"><button onclick="saveNow()">Save Now</button><button onclick="downloadBackup()">Download Backup</button><button onclick="document.getElementById('backupFile').click()">Restore Backup</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)"></div>
  </section>
+ <section id="adminCreditPanel" class="box" style="display:none;margin:18px 0;padding:16px;border:1px solid #00d5e8">
+  <h3 style="color:#00d5e8;margin-top:0">ADMIN · ADD VIRTUAL MONEY</h3>
+  <p class="muted">Admin-only control. Credits demo balance in INR; no real money.</p>
+  <label class="tiny" for="creditUsername">User username</label><input id="creditUsername" maxlength="24" placeholder="Enter exact username" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;background:#10151c;color:#fff;border:1px solid #303b49;border-radius:6px">
+  <label class="tiny" for="creditAmount">Amount (₹)</label><input id="creditAmount" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Enter amount" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;background:#10151c;color:#fff;border:1px solid #303b49;border-radius:6px">
+  <button id="creditSubmit" onclick="adminCreditBalance()" style="padding:11px 16px;background:#00d5e8;color:#001318;border:0;border-radius:6px;font-weight:bold;cursor:pointer">ADD VIRTUAL MONEY</button>
+  <div id="creditMessage" class="tiny" style="margin-top:10px" aria-live="polite"></div>
+ </section>
  <div class="adslot" aria-label="Advertisement placement placeholder">
   <b>ADVERTISEMENT / SPONSOR SPACE</b>
   <span>Ad placement placeholder — no advertisement is running and no revenue is generated here.<br>Only add approved, policy-compliant sponsor or ad code after your site is eligible.</span>
@@ -130,14 +138,7 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
   <div class="lesson" onclick="lesson(5)"><b>06. Currency और FX conversion</b><p>Why foreign prices differ</p><div class="lessonbody">US stocks आमतौर पर USD, UK stocks GBP और जापानी stocks JPY में quote हो सकते हैं। इस demo में स्थिर अनुमानित conversion rates उपयोग किए गए हैं; ये live exchange rates नहीं हैं।</div></div>
  </div></section>
 
- <section id="adminCreditPanel" class="box" style="display:none;margin:18px 0;padding:16px;border:1px solid #00d5e8">
-  <h3 style="color:#00d5e8;margin-top:0">ADMIN · ADD VIRTUAL MONEY</h3>
-  <p class="muted">Admin-only control. Credits demo balance in INR; no real money.</p>
-  <label class="tiny" for="creditUsername">User username</label><input id="creditUsername" maxlength="24" placeholder="Enter exact username" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;background:#10151c;color:#fff;border:1px solid #303b49;border-radius:6px">
-  <label class="tiny" for="creditAmount">Amount (₹)</label><input id="creditAmount" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Enter amount" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;background:#10151c;color:#fff;border:1px solid #303b49;border-radius:6px">
-  <button id="creditSubmit" onclick="adminCreditBalance()" style="padding:11px 16px;background:#00d5e8;color:#001318;border:0;border-radius:6px;font-weight:bold;cursor:pointer">ADD VIRTUAL MONEY</button>
-  <div id="creditMessage" class="tiny" style="margin-top:10px" aria-live="polite"></div>
- </section>
+
  <div class="tools" style="margin-top:18px"><button class="secondary" onclick="exportCSV()">Download Trade History CSV</button><button class="secondary" onclick="resetAccount()">Reset Demo Account</button></div>
 </main>
 <div class="authback" id="authBack" onclick="if(event.target===this)closeAuth()"><div class="authbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;color:#00d5e8">DREGOD ACCOUNT</h2><button class="authsecondary" onclick="closeAuth()">✕</button></div><p class="authhint">Create an account to keep your virtual balance, holdings, trades and watchlist saved online and available on other devices.</p><label class="tiny">Username</label><input id="authUsername" autocomplete="username" maxlength="24" placeholder="Choose a username"><label class="tiny">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"><div class="authmsg" id="authMessage"></div><button class="authmain" id="authSubmit" onclick="submitAuth()">Create Account</button><button class="authsecondary" id="authMode" onclick="toggleAuthMode()">I already have an account</button><p class="authhint" style="margin-top:14px">Username/password account. Use a password you can keep safe. This demo login currently has no email-based password recovery. Keep a backup too.</p></div></div>
