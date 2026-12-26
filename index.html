@@ -817,6 +817,19 @@ function signPropertyDeed(){if(!pendingDemoDeed)return;const canvas=document.get
 
 <div class="modal" id="propertyDeedModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:18px"><div style="width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7f4e9;color:#17212b;border:8px double #b08d43;border-radius:12px;padding:26px;box-shadow:0 20px 80px #000"><div style="text-align:center;font-size:12px;letter-spacing:3px;color:#84672d">DREGOD TRADING · VIRTUAL PROPERTY MARKET</div><h2 style="text-align:center;margin:10px 0;color:#17212b">DEMO OWNERSHIP CERTIFICATE</h2><p style="text-align:center;font-size:12px;color:#755e32">SIMULATED RECORD — NOT A LEGAL DEED OR PROOF OF REAL PROPERTY OWNERSHIP</p><hr style="border:0;border-top:1px solid #b9a77d;margin:18px 0"><p>This certificate records a virtual property purchase in the DREGOD TRADING practice simulator.</p><p><b>Owner username:</b> <span id="deedOwner"></span></p><p><b>Property:</b> <span id="deedProperty"></span></p><p><b>Demo purchase price:</b> <span id="deedPrice"></span></p><p><b>Certificate ID:</b> <span id="deedId"></span></p><p style="margin-top:22px"><b>Owner signature:</b> नीचे अपनी उंगली या माउस से हस्ताक्षर करो।</p><canvas id="deedSignaturePad" width="900" height="240" style="display:block;width:100%;height:180px;box-sizing:border-box;margin-top:8px;border:2px dashed #9a895f;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair"></canvas><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="clearPropertySignature()" style="background:#6b7280;color:white;border:0;border-radius:6px;padding:10px 16px;cursor:pointer">CLEAR SIGNATURE</button><button type="button" onclick="signPropertyDeed()" style="background:#087f70;color:white;border:0;border-radius:6px;padding:12px 18px;font-weight:bold;cursor:pointer">SIGN DEMO CERTIFICATE</button><button type="button" onclick="closePropertyDeed()" style="background:#263746;color:white;border:0;border-radius:6px;padding:12px 18px;cursor:pointer">CLOSE</button></div><div id="deedStatus" style="margin-top:12px;font-size:13px;color:#17624f"></div><div id="deedSignedBlock" style="display:none;margin-top:20px;border-top:1px solid #b9a77d;padding-top:14px"><b>Electronic demo signature:</b><div id="deedSignedName" style="font-family:cursive;font-size:28px;color:#173f68;margin:8px 0"></div><div id="deedSignedDate" style="font-size:12px;color:#665a43"></div></div></div></div>
 
+<script>
+/* Always expose the tour panel even if an external 3D module/CDN fails. */
+window.togglePropertyTour = function(force){
+ const panel=document.getElementById('propertyTourPanel');
+ if(!panel)return;
+ const open=force===false?false:!panel.classList.contains('open');
+ panel.classList.toggle('open',open);
+ const status=document.getElementById('tourLoadStatus');
+ if(open && status && status.textContent==='3D villa ready to load'){
+  status.textContent='Opening 3D viewer… If this message stays, the 3D engine could not load.';
+ }
+};
+</script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
