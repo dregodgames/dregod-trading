@@ -517,7 +517,11 @@ function updateChart(){
 
     const minVal = Math.min(...values);
     const maxVal = Math.max(...values);
-    const range = Math.max(maxVal - minVal, maxVal * 0.002, 0.01);
+    const rawRange = Math.max(maxVal - minVal, maxVal * 0.002, 0.01);
+    // Dynamic chart range expands and contracts with actual price movement.
+    const plotMin = Math.max(0, minVal - rawRange * 0.15);
+    const plotMax = maxVal + rawRange * 0.15;
+    const range = Math.max(plotMax - plotMin, 0.01);
 
     const left = 12;
     const right = 75;
@@ -536,7 +540,7 @@ function updateChart(){
     const candleWidth = Math.max(3, Math.min(10, candleGap * 0.58));
 
     const y = value =>
-        chartBottom - ((value - minVal) / range) * chartHeight;
+        chartBottom - ((value - plotMin) / range) * chartHeight;
 
     // Background grid
     ctx.strokeStyle = '#26313d';
@@ -559,7 +563,7 @@ function updateChart(){
     ctx.textAlign = 'left';
 
     for(let i = 0; i <= 5; i++){
-        const value = maxVal - (range / 5) * i;
+        const value = plotMax - (range / 5) * i;
         ctx.fillText(
             value.toLocaleString('en-IN', {maximumFractionDigits: 2}),
             chartRight + 7,
