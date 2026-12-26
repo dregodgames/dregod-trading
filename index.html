@@ -37,8 +37,6 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
 
 .propertygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px}.propertycard{background:#111820;border:1px solid #303844;border-radius:8px;padding:14px}.propertyart{width:100%;height:132px;display:block;object-fit:cover;border-radius:6px;margin-bottom:12px;background:#182633}.propertycard .rentbtn{background:#204b38;color:#b8f3d6;margin:4px 3px 0 0}.propertycard .collectbtn{background:#f0b90b;color:#151515;margin-top:7px}.renttag{font-size:10px;color:#0ecb81;margin:6px 0}.propertycard h4{margin:0 0 7px;font-size:14px}.propertytype{font-size:10px;color:#00d5e8;text-transform:uppercase;letter-spacing:.7px}.propertyprice{font-size:20px;font-weight:bold;color:#f0b90b;margin:10px 0}.propertycard p{font-size:11px;color:#8994a3;min-height:30px;line-height:1.5}.propertycard button{padding:9px 12px;border:0;border-radius:5px;background:#00d5e8;color:#001318;font-weight:bold;cursor:pointer}.propertycard button.sellproperty{background:#f6465d;color:white}.propertyholdings{margin-top:15px}@media(max-width:950px){.propertygrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:570px){.propertygrid{grid-template-columns:1fr}}
 
-/* DREGOD 3D property tour */
-.tour-launch{margin:0 14px 16px;padding:12px 16px;background:#00d5e8;color:#001318;border:0;border-radius:7px;font-weight:800;cursor:pointer}.tour-panel{display:none;margin:0 14px 18px;border:1px solid #00d5e8;border-radius:10px;overflow:hidden;background:#080f16}.tour-panel.open{display:block}.tour-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:#101b25}.tour-head button{padding:8px 12px;border:0;border-radius:5px;background:#f6465d;color:white}.tour-stage{position:relative;height:min(78vh,760px);min-height:480px;background:#101820;overflow:hidden}.tour-stage canvas{display:block;width:100%;height:100%;touch-action:none}.tour-hint{font-size:11px;color:#9aabba;padding:8px 12px}.tour-crosshair{position:absolute;left:50%;top:50%;width:9px;height:9px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.tour-joystick{display:none;position:absolute;left:22px;bottom:24px;width:112px;height:112px;border:2px solid #ffffff80;border-radius:50%;background:#0b172780;touch-action:none}.tour-stick{position:absolute;width:42px;height:42px;left:33px;top:33px;border-radius:50%;background:#00d5e8cc}.tour-mobile-note{display:none;position:absolute;right:14px;bottom:28px;color:white;font-size:11px;background:#06101bcc;padding:8px;border-radius:6px}@media(max-width:700px){.tour-joystick,.tour-mobile-note{display:block}.tour-stage{height:58vh;min-height:330px}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="DREGOD TRADING - Free Virtual Trading Simulator">
@@ -120,16 +118,6 @@ button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;c
  <section class="box" id="propertyMarket" style="display:none;margin-top:18px">
 <div class="boxhead"><div><h3>PROPERTY MARKET / प्रॉपर्टी बाजार</h3><div class="muted" style="margin-top:6px">Virtual demo properties · Buy and sell using your practice balance</div></div><span class="badge">SIMULATED ONLY</span></div>
 <div class="propertygrid" id="propertyCards"></div>
-<button type="button" class="tour-launch" onclick="togglePropertyTour()">▶ ENTER 3D PROPERTY TOUR</button>
-<div class="tour-panel" id="propertyTourPanel">
- <div class="tour-head"><div><b>REAL 3D TWO-STOREY VILLA · WALKTHROUGH</b><div class="tiny">First-person virtual tour · Demo property</div></div><button type="button" onclick="togglePropertyTour(false)">CLOSE TOUR</button></div>
- <div class="tour-stage" id="propertyTourStage">
-  <div class="tour-crosshair"></div><div id="tourLoadStatus" style="position:absolute;top:12px;left:12px;background:#06101bcc;color:#fff;padding:7px 10px;border-radius:5px;font-size:11px;z-index:2">3D villa ready to load</div>
-  <div class="tour-joystick" id="tourJoystick"><div class="tour-stick" id="tourStick"></div></div>
-  <div class="tour-mobile-note">Swipe screen to look around</div>
- </div>
- <div class="tour-hint">PC: Click scene to capture mouse · WASD move · Shift run · Esc release mouse. Mobile: Drag screen to look · Use joystick to walk. External CC0 architectural model for virtual exploration; not a real property listing.</div>
-</div>
 <div class="propertyholdings"><div class="boxhead"><h3>My Properties / मेरी प्रॉपर्टी</h3><span class="badge">Virtual ownership</span></div><div style="overflow-x:auto"><table><thead><tr><th>Property</th><th>Units</th><th>Buy Cost</th><th>Current Value</th><th>Demo P&amp;L</th><th>Monthly Rent</th><th>Total Rent Received</th><th>Action</th></tr></thead><tbody id="propertyRows"></tbody></table></div></div>
 <div class="muted" style="padding:12px 15px">यह केवल अभ्यास के लिए काल्पनिक संपत्ति है। कोई असली जमीन, घर या कानूनी मालिकाना हक नहीं मिलता। कीमतें उदाहरण के लिए तय की गई हैं।</div></section>
 <section class="chartbox">
@@ -836,13 +824,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 let tourRenderer=null,tourScene=null,tourCamera=null,tourFrame=0,tourReady=false,tourActive=false,tourHouse=null,tourBounds={x:18,z:24};
 const tourKeys={};let tourYaw=0,tourPitch=0,tourMove={x:0,y:0},tourTouch=null,tourPointer=false;
 const stage=()=>document.getElementById('propertyTourStage');
-const MODEL_URL='https://dregodgames.github.io/dregod-trading/assets/modern-minimalist-villa.glb';
-function mat(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness});}
-function addTree(x,z,scale=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,4.4,10),mat(0x58402d));trunk.position.y=2.2;trunk.castShadow=true;g.add(trunk);
- const greens=[0x234a32,0x315d3a,0x426b3f,0x274d35];
- for(let i=0;i<8;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35+Math.random()*.65,2),mat(greens[i%4]));crown.position.set((Math.random()-.5)*2.5,4.1+Math.random()*2.8,(Math.random()-.5)*2.5);crown.scale.y=.9;crown.castShadow=true;g.add(crown);}
+const MODEL_URL='https://dregodgames.github.io/dregod-trading/assetrown.position.set((Math.random()-.5)*2.5,4.1+Math.random()*2.8,(Math.random()-.5)*2.5);crown.scale.y=.9;crown.castShadow=true;g.add(crown);}
  tourScene.add(g);
 }
 function addShrub(x,z,scale=1){
@@ -850,58 +832,4 @@ function addShrub(x,z,scale=1){
 }
 function buildEnvironment(){
  tourScene=new THREE.Scene();tourScene.background=new THREE.Color(0xa7bdca);tourScene.fog=new THREE.Fog(0xa7bdca,45,125);
- tourCamera=new THREE.PerspectiveCamera(72,1,.1,180);tourCamera.position.set(0,1.68,0);
- tourScene.add(new THREE.HemisphereLight(0xeaf4ff,0x526047,1.75));
- const sun=new THREE.DirectionalLight(0xffe4c0,2.7);sun.position.set(-24,32,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;tourScene.add(sun);
- const lawn=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x345b37));lawn.rotation.x=-Math.PI/2;lawn.position.y=-.08;lawn.receiveShadow=true;tourScene.add(lawn);
- const driveway=new THREE.Mesh(new THREE.PlaneGeometry(9,24),mat(0x777a78));driveway.rotation.x=-Math.PI/2;driveway.position.set(0,-.045,18);tourScene.add(driveway);
- const pathMat=mat(0xb9b5a8);for(let i=0;i<8;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,1.2),pathMat);p.position.set(0,.02,13-i*1.65);p.receiveShadow=true;tourScene.add(p);}
- const pool=new THREE.Mesh(new THREE.BoxGeometry(7,.35,10),mat(0x6aaec1,.18));pool.position.set(15,-.02,2);tourScene.add(pool);
- const poolEdge=new THREE.Mesh(new THREE.BoxGeometry(7.8,.22,10.8),mat(0xd0c7b5));poolEdge.position.set(15,-.13,2);tourScene.add(poolEdge);
- for(const [x,z,s] of [[-20,-15,1.6],[21,-17,1.8],[-22,17,1.5],[23,18,1.4],[-16,30,1.3],[17,34,1.5]])addTree(x,z,s);
- for(let i=0;i<13;i++){addShrub(-11+i*1.8,9+(i%2)*.8,.7+Math.random()*.35);addShrub(-12+i*1.9,-10-(i%2),.65);}
- // low perimeter hedge and warm garden bollards
- for(let i=0;i<16;i++){addShrub(-23+i*3.05,-25,.9);addShrub(-23+i*3.05,25,.9);}
- for(const x of [-8,-4,4,8]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.8,10),mat(0x303538));post.position.set(x,.4,12);tourScene.add(post);const lamp=new THREE.PointLight(0xffd39a,.5,5);lamp.position.set(x,.9,12);tourScene.add(lamp);}
-}
-async function loadVilla(){
- const status=document.getElementById('tourLoadStatus');status.textContent='Loading villa model…';
- const loader=new GLTFLoader();
- const gltf=await loader.loadAsync(MODEL_URL);
- tourHouse=gltf.scene;
- const box=new THREE.Box3().setFromObject(tourHouse),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
- const targetFootprint=27;const footprint=Math.max(size.x,size.z)||1;const scale=targetFootprint/footprint;tourHouse.scale.setScalar(scale);
- tourHouse.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
- tourBounds={x:Math.max(14,size.x*scale*.5+9),z:Math.max(20,size.z*scale*.5+13)};
- tourCamera.position.set(0,1.68,size.z*scale*.5+9);tourYaw=0;tourPitch=0;
- tourHouse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true;}}});
- tourScene.add(tourHouse);
- status.textContent='Modern flat-roof villa model loaded · CC0';
-}
-function resizeTour(){if(!tourRenderer||!stage())return;const r=stage().getBoundingClientRect();tourRenderer.setSize(r.width,r.height,false);tourCamera.aspect=r.width/r.height;tourCamera.updateProjectionMatrix();}
-function loop(){if(!tourActive)return;tourFrame=requestAnimationFrame(loop);const f=(tourKeys.KeyW?1:0)-(tourKeys.KeyS?1:0)+tourMove.y,r=(tourKeys.KeyD?1:0)-(tourKeys.KeyA?1:0)+tourMove.x,len=Math.hypot(f,r)||1,speed=(tourKeys.ShiftLeft||tourKeys.ShiftRight)?.15:.085;const forward=new THREE.Vector3(-Math.sin(tourYaw),0,-Math.cos(tourYaw)),side=new THREE.Vector3(Math.cos(tourYaw),0,-Math.sin(tourYaw));tourCamera.position.addScaledVector(forward,f/len*speed);tourCamera.position.addScaledVector(side,r/len*speed);tourCamera.position.x=THREE.MathUtils.clamp(tourCamera.position.x,-tourBounds.x,tourBounds.x);tourCamera.position.z=THREE.MathUtils.clamp(tourCamera.position.z,-tourBounds.z,tourBounds.z);tourCamera.position.y=1.68;tourCamera.rotation.order='YXZ';tourCamera.rotation.set(tourPitch,tourYaw,0);tourRenderer.render(tourScene,tourCamera);}
-function setupControls(){
- const el=stage();el.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&el.requestPointerLock)el.requestPointerLock();});
- document.addEventListener('pointerlockchange',()=>tourPointer=document.pointerLockElement===el);
- document.addEventListener('mousemove',e=>{if(tourPointer){tourYaw-=e.movementX*.0022;tourPitch=THREE.MathUtils.clamp(tourPitch-e.movementY*.0022,-1.25,1.25);}});
- window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))tourKeys[e.code]=true;});
- window.addEventListener('keyup',e=>tourKeys[e.code]=false);
- el.addEventListener('touchstart',e=>{if(e.target.closest('#tourJoystick'))return;const t=e.changedTouches[0];tourTouch={x:t.clientX,y:t.clientY};},{passive:true});
- el.addEventListener('touchmove',e=>{if(!tourTouch)return;const t=e.changedTouches[0],dx=t.clientX-tourTouch.x,dy=t.clientY-tourTouch.y;tourYaw-=dx*.004;tourPitch=THREE.MathUtils.clamp(tourPitch-dy*.004,-1.25,1.25);tourTouch={x:t.clientX,y:t.clientY};},{passive:true});
- el.addEventListener('touchend',()=>tourTouch=null,{passive:true});
- const joy=document.getElementById('tourJoystick'),stick=document.getElementById('tourStick');
- function move(e){const p=e.touches?e.touches[0]:e,r=joy.getBoundingClientRect(),dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),d=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*d,y=Math.sin(a)*d;stick.style.transform='translate('+x+'px,'+y+'px)';tourMove={x:x/36,y:-y/36};}
- function stop(){tourMove={x:0,y:0};stick.style.transform='translate(0,0)';}
- joy.addEventListener('touchstart',e=>{e.preventDefault();move(e);},{passive:false});joy.addEventListener('touchmove',e=>{e.preventDefault();move(e);},{passive:false});joy.addEventListener('touchend',stop);
-}
-window.togglePropertyTour=async function(force){
- const panel=document.getElementById('propertyTourPanel'),open=force===false?false:!panel.classList.contains('open');panel.classList.toggle('open',open);
- if(open&&!tourReady){
-  try{buildEnvironment();tourRenderer=new THREE.WebGLRenderer({antialias:true});tourRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));tourRenderer.shadowMap.enabled=true;tourRenderer.shadowMap.type=THREE.PCFSoftShadowMap;stage().prepend(tourRenderer.domElement);setupControls();resizeTour();await loadVilla();tourReady=true;}
-  catch(err){const status=document.getElementById('tourLoadStatus');status.textContent='3D asset load failed. Please refresh and try again. '+(err.message||'');console.error('DREGOD villa model load:',err);return;}
- }
- tourActive=open;if(open){resizeTour();cancelAnimationFrame(tourFrame);loop();}else{cancelAnimationFrame(tourFrame);if(document.pointerLockElement)document.exitPointerLock();}
-};
-window.addEventListener('resize',resizeTour);
-</script></body>
-</html>
+ tourCamera=new THREE.PerspectiveCa
