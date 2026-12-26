@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta name="description" content="DREGOD TRADING is a free educational paper trading simulator. Learn stock market basics, trading concepts, charts and risk management with virtual money.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#050b12">
+<link rel="canonical" href="https://dregodtrtrading.netlify.app/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DREGOD TRADING - Free Virtual Trading Simulator & Learning Academy</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+:root{--bg:#0b0e11;--panel:#151a21;--panel2:#202630;--line:#303844;--txt:#eaecef;--muted:#8994a3;--yellow:#f0b90b;--green:#0ecb81;--red:#f6465d;--blue:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,Segoe UI,sans-serif}
+header{height:68px;background:#11161d;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:900;color:var(--yellow);letter-spacing:.7px}.logo span{color:white}
+nav{display:flex;gap:22px}nav a{color:var(--muted);text-decoration:none;font-size:13px}nav a:hover{color:var(--yellow)}
+.account{font-size:11px;color:var(--green);border:1px solid #1e5a43;padding:8px 11px;border-radius:30px;cursor:pointer;background:#101923}
+.authback{display:none;position:fixed;inset:0;background:#000b;z-index:99;align-items:center;justify-content:center;padding:16px}.authbox{width:min(420px,100%);background:#151a21;border:1px solid #00bcd4;border-radius:12px;padding:22px;box-shadow:0 15px 50px #000}.authbox input{width:100%;margin:7px 0 12px}.authbox button{padding:11px 14px;border:0;border-radius:6px;cursor:pointer;font-weight:bold}.authmain{background:#00d5e8;color:#001318}.authsecondary{background:#28313d;color:#fff;margin-left:6px}.authmsg{font-size:12px;color:#00d5e8;min-height:18px;margin:8px 0}.authhint{font-size:11px;color:#9aa6b2;line-height:1.5}
+.container{max-width:1500px;margin:auto;padding:22px}h1{font-size:23px;margin:5px 0 7px}h2{font-size:19px;margin:12px 0 18px}h3{font-size:16px;margin:0}
+.muted{color:var(--muted);font-size:12px}.notice{background:#302713;border:1px solid #66501b;padding:13px;border-radius:7px;color:#f0ca64;font-size:12px;line-height:1.6;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card,.box,.trade,.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:9px}.card{padding:17px}.big{font-size:24px;font-weight:bold;margin-top:10px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:15px;margin-top:20px}.box{overflow:hidden}.boxhead{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.tabs,.tools{display:flex;gap:7px;flex-wrap:wrap}.tab,.secondary{padding:9px 12px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:5px;cursor:pointer}.tab.active{background:#3a300f;color:var(--yellow);border-color:#66501b}
+.search,input,select{background:var(--panel2);color:white;border:1px solid var(--line);border-radius:5px;padding:10px}.search{width:230px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{color:var(--muted);font-weight:500}tbody tr:hover{background:#1b222c}tbody tr.assetrow{cursor:pointer}.symbol{color:var(--muted);font-size:11px;margin-top:4px}.country{color:#8ea4b9;font-size:10px;margin-top:4px}
+.trade{padding:18px}.trade h3{margin-bottom:7px}.field{margin:14px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.field input,.field select{width:100%}
+.sidebuttons{display:flex;gap:8px;margin:15px 0}.sidebuttons button{flex:1;padding:12px;border:0;border-radius:5px;background:var(--panel2);color:var(--muted);cursor:pointer}.buyactive{background:#123c30!important;color:var(--green)!important}.sellactive{background:#451c26!important;color:var(--red)!important}
+.primary{width:100%;padding:13px;border:0;border-radius:5px;background:var(--yellow);font-weight:bold;cursor:pointer;color:#111}.secondary{color:white}.chartbox{margin-top:18px;padding:18px}.charttop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.chartprice{font-size:26px;font-weight:bold;margin:10px 0}canvas{display:block;width:100%;height:240px}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}.academy{margin-top:18px}.lesson{background:var(--panel2);padding:15px;border-radius:6px;margin:9px 0;cursor:pointer}.lesson p{color:var(--muted);font-size:12px}.lessonbody{display:none;color:#c4ccd5;font-size:13px;line-height:1.7;margin-top:10px}.footer{text-align:center;color:var(--muted);padding:28px;font-size:11px}
+.savebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#13251f;border:1px solid #24513e;border-radius:8px;padding:13px 15px;margin:16px 0;color:#b8f3d6}.saveactions{display:flex;gap:8px;flex-wrap:wrap}.saveactions button{padding:9px 12px;border-radius:5px;border:1px solid #365346;background:#1b3028;color:#e9fff4;cursor:pointer}.adslot{margin:18px 0;border:1px dashed #68717d;background:#111820;border-radius:8px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;color:var(--muted)}.adslot b{font-size:11px;letter-spacing:1px;color:#c5ccd5}.adslot span{font-size:11px;margin-top:7px;line-height:1.5}.empty{text-align:center;color:var(--muted);padding:24px}
+button:hover{filter:brightness(1.12)}.watch{color:var(--yellow);font-size:17px;cursor:pointer}.badge{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:4px 7px;color:var(--muted)}
+.metricline{display:flex;justify-content:space-between;gap:8px;align-items:center}.tiny{font-size:10px;color:var(--muted)}
+@media(max-width:950px){.layout{grid-template-columns:1fr}nav{display:none}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:570px){.container{padding:12px}header{padding:0 12px}.logo{font-size:17px}.stats{gap:8px}.card{padding:12px}.big{font-size:19px}.bottom{grid-template-columns:1fr}.search{width:100%}.account{font-size:9px}}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="DREGOD TRADING - Free Virtual Trading Simulator">
+<meta property="og:description" content="Learn stock market basics and practice simulated trading with virtual money. Explore beginner-friendly trading guides.">
+<meta property="og:url" content="https://dregodtrtrading.netlify.app/">
+<meta property="og:site_name" content="DREGOD TRADING">
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-W4PKQLV807"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+ <div class="logo">DREGOD <span>TRADING</span><div class="tiny">GLOBAL MARKET SIMULATOR</div></div>
+ <nav><a href="#dashboard">Home</a><a href="#markets">Markets</a><a href="#portfolio">Portfolio</a><a href="#academy">Learn</a></nav>
+ <button class="account" id="accountButton" onclick="openAuth()">● LOGIN / SIGN UP</button>
+</header>
+<main class="container" id="dashboard">
+ <div class="notice"><b>DEMO TRADING / केवल अभ्यास के लिए</b><br>इस single-file version में सभी prices और chart movements simulated हैं — real-time market data नहीं। Virtual Buy/Sell केवल इस browser में अभ्यास के लिए हैं; कोई broker connection या real-money transaction नहीं होता। विदेशी assets की कीमतें उनकी मूल currency में दिखाई जाती हैं; portfolio हिसाब अनुमानित स्थिर demo FX rates से INR में होता है।</div>
+ <section class="savebar">
+  <div><b>✓ Auto Save ON</b><div class="tiny" id="saveStatus">Your virtual balance, holdings, trades and watchlist save in this browser.</div><div class="tiny" id="priceSyncStatus">Connecting to shared demo prices…</div></div>
+  <div class="saveactions"><button onclick="saveNow()">Save Now</button><button onclick="downloadBackup()">Download Backup</button><button onclick="document.getElementById('backupFile').click()">Restore Backup</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)"></div>
+ </section>
+ <div class="adslot" aria-label="Advertisement placement placeholder">
+  <b>ADVERTISEMENT / SPONSOR SPACE</b>
+  <span>Ad placement placeholder — no advertisement is running and no revenue is generated here.<br>Only add approved, policy-compliant sponsor or ad code after your site is eligible.</span>
+ </div>
+ <h1>Global Market Dashboard</h1><div class="muted">India • United States • Europe • Asia • Crypto • Forex</div>
+ <section class="stats" style="margin-top:17px">
+  <div class="card"><div class="muted">Available Balance / बचा पैसा</div><div class="big yellow" id="balance">₹10,000</div></div>
+  <div class="card"><div class="muted">Portfolio Value / निवेश की कीमत</div><div class="big" id="portfolioValue">₹0</div></div>
+  <div class="card"><div class="muted">Unrealised Profit / Loss</div><div class="big green" id="pnl">₹0</div></div>
+  <div class="card"><div class="muted">Total Trades / कुल ट्रेड</div><div class="big" id="tradeCount">0</div></div>
+ </section>
+ <div class="layout" id="markets">
+  <section class="box">
+   <div class="boxhead"><div><h3>Markets / दुनिया भर के बाजार</h3>
+    <div class="tabs" style="margin-top:12px">
+     <button class="tab active" onclick="categorySelect('All',this)">All</button>
+     <button class="tab" onclick="categorySelect('India',this)">India</button>
+     <button class="tab" onclick="categorySelect('US',this)">US</button>
+     <button class="tab" onclick="categorySelect('Global',this)">Global</button>
+     <button class="tab" onclick="categorySelect('Crypto',this)">Crypto</button>
+     <button class="tab" onclick="categorySelect('Forex',this)">Forex</button>
+     <button class="tab" onclick="categorySelect('Watchlist',this)">★ Watchlist</button>
+    </div></div>
+    <div class="tools"><input class="search" id="search" placeholder="Search company / symbol..." oninput="renderMarkets()">
+     <select id="sortBy" onchange="renderMarkets()"><option value="default">Sort: Featured</option><option value="name">Name A–Z</option><option value="priceHigh">Price: High to Low</option><option value="priceLow">Price: Low to High</option><option value="change">Biggest Change</option></select>
+    </div>
+   </div>
+   <div style="overflow-x:auto"><table><thead><tr><th>★</th><th>Company / Asset</th><th>Demo Price</th><th>Change</th><th>Exchange / Market</th></tr></thead><tbody id="marketRows"></tbody></table></div>
+   <div class="muted" style="padding:12px 16px">Price changes update every 3 seconds for demonstration only. Not exchange prices.</div>
+  </section>
+  <aside class="trade">
+   <h3>Paper Trade / अभ्यास ट्रेड</h3><div class="muted" id="selectedName">Reliance Industries</div>
+   <div class="sidebuttons"><button id="buyTab" class="buyactive" onclick="setSide('Buy')">BUY / खरीदें</button><button id="sellTab" onclick="setSide('Sell')">SELL / बेचें</button></div>
+   <div class="field"><label>Order Type / ऑर्डर प्रकार</label><select id="orderType" onchange="updateOrder()"><option value="Market">Market Order</option><option value="Limit">Limit Order</option></select></div>
+   <div class="field" id="limitField" style="display:none"><label>Limit Price (asset currency)</label><input id="limitPrice" type="number" min="0" oninput="estimate()"></div>
+   <div class="field"><label>Quantity / कितने शेयर या यूनिट?</label><input id="quantity" type="number" min="0" step="any" placeholder="Example: 1" oninput="estimate()"></div>
+   <div class="field"><label>Estimated Total (INR)</label><div class="big" id="estimate">₹0</div><div class="tiny" id="nativeEstimate"></div></div>
+   <div class="muted" id="currentPrice"></div><br>
+   <button class="primary" id="tradeButton" onclick="executeTrade()">BUY VIRTUALLY</button>
+   <p class="muted" style="line-height:1.7">Orders are simulated instantly when the demo limit condition is met. Selling is limited to units already held.</p>
+   <div class="tiny" id="tradeMessage" aria-live="polite"></div>
+  </aside>
+ </div>
+ <section class="chartbox">
+  <div class="charttop"><div><div class="muted" id="chartName">RELIANCE</div><div class="chartprice" id="chartPrice">₹1,250</div><div id="chartChange" class="green">+0.00%</div></div>
+   <div class="tabs"><button class="tab" onclick="periodSelect('1H',this)">1H</button><button class="tab active" onclick="periodSelect('1D',this)">1D</button><button class="tab" onclick="periodSelect('1W',this)">1W</button></div>
+  </div>
+  <canvas id="chart"></canvas><div class="muted">Illustrative simulated chart — not historical market data.</div>
+ </section>
+ <div class="bottom">
+  <section class="box" id="portfolio"><div class="boxhead"><h3>My Portfolio / मेरा निवेश</h3><span class="badge">INR valuation</span></div><div style="overflow-x:auto"><table><thead><tr><th>Asset</th><th>Quantity</th><th>Avg. Cost (₹)</th><th>Market Value (₹)</th><th>P&amp;L (₹)</th></tr></thead><tbody id="portfolioRows"></tbody></table></div></section>
+  <section class="box"><div class="boxhead"><h3>Trade History / पुराना रिकॉर्ड</h3></div><div style="overflow-x:auto"><table><thead><tr><th>Asset</th><th>Side</th><th>Qty</th><th>Price</th><th>Total ₹</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+ </div>
+ <section class="box academy" id="academy"><div class="boxhead"><h3>Trading Academy / ट्रेडिंग सीखें</h3></div><div style="padding:14px">
+  <div class="lesson" onclick="lesson(0)"><b>01. Trading क्या है?</b><p>What is Trading?</p><div class="lessonbody">Trading का मतलब किसी financial asset को खरीदना और बेचना है। इस simulator में आप बिना असली पैसे के order flow और portfolio tracking सीख सकते हैं।</div></div>
+  <div class="lesson" onclick="lesson(1)"><b>02. Global Share Market क्या है?</b><p>India and international exchanges</p><div class="lessonbody">कंपनियों के shares अलग-अलग exchanges पर list होते हैं। भारत में NSE/BSE, अमेरिका में Nasdaq/NYSE और अन्य देशों में अपने exchanges हैं। हर exchange की trading hours और नियम अलग हो सकते हैं।</div></div>
+  <div class="lesson" onclick="lesson(2)"><b>03. Candlestick Chart क्या है?</b><p>Understanding Charts</p><div class="lessonbody">Candlestick एक समय अवधि में Open, High, Low और Close दिखाती है। इस demo का chart केवल generated sample movement है।</div></div>
+  <div class="lesson" onclick="lesson(3)"><b>04. Buy, Sell और Limit Order</b><p>Order types</p><div class="lessonbody">Buy का अर्थ asset लेना और Sell का अर्थ पहले से मौजूद units बेचना है। Limit order में आप अपनी कीमत तय करते हैं; वास्तविक बाजार में execution की गारंटी नहीं होती। यह demo केवल सरल अभ्यास logic दिखाता है।</div></div>
+  <div class="lesson" onclick="lesson(4)"><b>05. Profit और Loss क्या हैं?</b><p>Understanding P&amp;L</p><div class="lessonbody">Portfolio का unrealised P&amp;L वर्तमान अनुमानित मूल्य और औसत खरीद लागत के अंतर से निकलता है। यह वास्तविक लाभ या निवेश परिणाम नहीं है।</div></div>
+  <div class="lesson" onclick="lesson(5)"><b>06. Currency और FX conversion</b><p>Why foreign prices differ</p><div class="lessonbody">US stocks आमतौर पर USD, UK stocks GBP और जापानी stocks JPY में quote हो सकते हैं। इस demo में स्थिर अनुमानित conversion rates उपयोग किए गए हैं; ये live exchange rates नहीं हैं।</div></div>
+ </div></section>
+ <div class="tools" style="margin-top:18px"><button class="secondary" onclick="exportCSV()">Download Trade History CSV</button><button class="secondary" onclick="resetAccount()">Reset Demo Account</button></div>
+</main>
+<div class="authback" id="authBack" onclick="if(event.target===this)closeAuth()"><div class="authbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;color:#00d5e8">DREGOD ACCOUNT</h2><button class="authsecondary" onclick="closeAuth()">✕</button></div><p class="authhint">Create an account to keep your virtual balance, holdings, trades and watchlist saved online and available on other devices.</p><label class="tiny">Username</label><input id="authUsername" autocomplete="username" maxlength="24" placeholder="Choose a username"><label class="tiny">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"><div class="authmsg" id="authMessage"></div><button class="authmain" id="authSubmit" onclick="submitAuth()">Create Account</button><button class="authsecondary" id="authMode" onclick="toggleAuthMode()">I already have an account</button><p class="authhint" style="margin-top:14px">Username/password account. Use a password you can keep safe. This demo login currently has no email-based password recovery. Keep a backup too.</p></div></div>
+<footer class="footer">DREGOD TRADING © 2026<br><br>Educational Paper Trading Simulator · Simulated Prices · Local Browser Save · No Real Transactions</footer>
+<script>
+const INITIAL_BALANCE=10000;
+// Demo FX conversion rates to INR. Fixed values, not live currency rates.
+const FX={INR:1,USD:83.5,EUR:90.5,GBP:106,JPY:0.56,HKD:10.7,KRW:0.061,CHF:94,SGD:62.5};
+const assets=[
+{id:'RELIANCE',name:'Reliance Industries',market:'India',exchange:'NSE',currency:'INR',price:1250},
+{id:'TCS',name:'Tata Consultancy Services',market:'India',exchange:'NSE',currency:'INR',price:3400},
+{id:'INFY',name:'Infosys',market:'India',exchange:'NSE',currency:'INR',price:1600},
+{id:'HDFCBANK',name:'HDFC Bank',market:'India',exchange:'NSE',currency:'INR',price:1700},
+{id:'ICICIBANK',name:'ICICI Bank',market:'India',exchange:'NSE',currency:'INR',price:1200},
+{id:'SBIN',name:'State Bank of India',market:'India',exchange:'NSE',currency:'INR',price:800},
+{id:'BHARTIARTL',name:'Bharti Airtel',market:'India',exchange:'NSE',currency:'INR',price:1800},
+{id:'ADANIENT',name:'Adani Enterprises',market:'India',exchange:'NSE',currency:'INR',price:2500},
+{id:'ADANIPORTS',name:'Adani Ports',market:'India',exchange:'NSE',currency:'INR',price:1200},
+{id:'WIPRO',name:'Wipro',market:'India',exchange:'NSE',currency:'INR',price:300},
+{id:'ITC',name:'ITC Limited',market:'India',exchange:'NSE',currency:'INR',price:420},
+{id:'TATASTEEL',name:'Tata Steel',market:'India',exchange:'NSE',currency:'INR',price:150},
+{id:'TATAMOTORS',name:'Tata Motors',market:'India',exchange:'NSE',currency:'INR',price:700},
+{id:'MARUTI',name:'Maruti Suzuki',market:'India',exchange:'NSE',currency:'INR',price:12000},
+{id:'M&M',name:'Mahindra & Mahindra',market:'India',exchange:'NSE',currency:'INR',price:3000},
+{id:'BAJFINANCE',name:'Bajaj Finance',market:'India',exchange:'NSE',currency:'INR',price:700},
+{id:'AXISBANK',name:'Axis Bank',market:'India',exchange:'NSE',currency:'INR',price:1100},
+{id:'HINDUNILVR',name:'Hindustan Unilever',market:'India',exchange:'NSE',currency:'INR',price:2400},
+{id:'SUNPHARMA',name:'Sun Pharmaceutical',market:'India',exchange:'NSE',currency:'INR',price:1700},
+{id:'COALINDIA',name:'Coal India',market:'India',exchange:'NSE',currency:'INR',price:400},
+{id:'NTPC',name:'NTPC',market:'India',exchange:'NSE',currency:'INR',price:350},
+{id:'ONGC',name:'ONGC',market:'India',exchange:'NSE',currency:'INR',price:250},
+{id:'TITAN',name:'Titan Company',market:'India',exchange:'NSE',currency:'INR',price:3500},
+{id:'ASIANPAINT',name:'Asian Paints',market:'India',exchange:'NSE',currency:'INR',price:2300},
+{id:'LT',name:'Larsen & Toubro',market:'India',exchange:'NSE',currency:'INR',price:3500},
+{id:'HCLTECH',name:'HCL Technologies',market:'India',exchange:'NSE',currency:'INR',price:1500},
+{id:'POWERGRID',name:'Power Grid',market:'India',exchange:'NSE',currency:'INR',price:300},
+{id:'ULTRACEMCO',name:'UltraTech Cement',market:'India',exchange:'NSE',currency:'INR',price:11000},
+{id:'NESTLEIND',name:'Nestle India',market:'India',exchange:'NSE',currency:'INR',price:2200},
+{id:'ETERNAL',name:'Eternal',market:'India',exchange:'NSE',currency:'INR',price:250},
+{id:'BEL',name:'Bharat Electronics',market:'India',exchange:'NSE',currency:'INR',price:300},
+{id:'HAL',name:'Hindustan Aeronautics',market:'India',exchange:'NSE',currency:'INR',price:4000},
+{id:'TATACONSUM',name:'Tata Consumer Products',market:'India',exchange:'NSE',currency:'INR',price:1000},
+{id:'TECHM',name:'Tech Mahindra',market:'India',exchange:'NSE',currency:'INR',price:1500},
+{id:'CIPLA',name:'Cipla',market:'India',exchange:'NSE',currency:'INR',price:1400},
+{id:'DRREDDY',name:'Dr Reddys Laboratories',market:'India',exchange:'NSE',currency:'INR',price:1200},
+{id:'BAJAJFINSV',name:'Bajaj Finserv',market:'India',exchange:'NSE',currency:'INR',price:1800},
+{id:'SBILIFE',name:'SBI Life Insurance',market:'India',exchange:'NSE',currency:'INR',price:1500},
+{id:'HDFCLIFE',name:'HDFC Life Insurance',market:'India',exchange:'NSE',currency:'INR',price:650},
+{id:'TATAPOWER',name:'Tata Power',market:'India',exchange:'NSE',currency:'INR',price:350},
+{id:'JSWSTEEL',name:'JSW Steel',market:'India',exchange:'NSE',currency:'INR',price:900},
+// United States — illustrative prices in USD
+{id:'AAPL',name:'Apple',market:'US',exchange:'NASDAQ',currency:'USD',price:192},
+{id:'MSFT',name:'Microsoft',market:'US',exchange:'NASDAQ',currency:'USD',price:425},
+{id:'NVDA',name:'NVIDIA',market:'US',exchange:'NASDAQ',currency:'USD',price:135},
+{id:'AMZN',name:'Amazon',market:'US',exchange:'NASDAQ',currency:'USD',price:185},
+{id:'GOOGL',name:'Alphabet (Google)',market:'US',exchange:'NASDAQ',currency:'USD',price:175},
+{id:'META',name:'Meta Platforms',market:'US',exchange:'NASDAQ',currency:'USD',price:505},
+{id:'TSLA',name:'Tesla',market:'US',exchange:'NASDAQ',currency:'USD',price:250},
+{id:'BRK.B',name:'Berkshire Hathaway B',market:'US',exchange:'NYSE',currency:'USD',price:490},
+{id:'JPM',name:'JPMorgan Chase',market:'US',exchange:'NYSE',currency:'USD',price:205},
+{id:'WMT',name:'Walmart',market:'US',exchange:'NYSE',currency:'USD',price:68},
+{id:'NFLX',name:'Netflix',market:'US',exchange:'NASDAQ',currency:'USD',price:690},
+{id:'AMD',name:'Advanced Micro Devices',market:'US',exchange:'NASDAQ',currency:'USD',price:165},
+{id:'INTC',name:'Intel',market:'US',exchange:'NASDAQ',currency:'USD',price:31},
+{id:'KO',name:'Coca-Cola',market:'US',exchange:'NYSE',currency:'USD',price:62},
+{id:'MCD',name:"McDonald's",market:'US',exchange:'NYSE',currency:'USD',price:290},
+{id:'V',name:'Visa',market:'US',exchange:'NYSE',currency:'USD',price:275},
+{id:'DIS',name:'Walt Disney',market:'US',exchange:'NYSE',currency:'USD',price:112},
+{id:'ORCL',name:'Oracle',market:'US',exchange:'NYSE',currency:'USD',price:140},
+{id:'CRM',name:'Salesforce',market:'US',exchange:'NYSE',currency:'USD',price:270},
+{id:'COST',name:'Costco',market:'US',exchange:'NASDAQ',currency:'USD',price:880},
+{id:'QCOM',name:'Qualcomm',market:'US',exchange:'NASDAQ',currency:'USD',price:205},
+{id:'UBER',name:'Uber Technologies',market:'US',exchange:'NYSE',currency:'USD',price:78},
+// Other international companies — illustrative local-currency prices
+// Other international companies — illustrative local-currency prices
+{id:'TM',name:'Toyota Motor',market:'Global',exchange:'NYSE ADR',currency:'USD',price:205},
+{id:'SONY',name:'Sony Group',market:'Global',exchange:'NYSE ADR',currency:'USD',price:85},
+{id:'BABA',name:'Alibaba Group',market:'Global',exchange:'NYSE ADR',currency:'USD',price:82},
+{id:'TSM',name:'Taiwan Semiconductor',market:'Global',exchange:'NYSE ADR',currency:'USD',price:175},
+{id:'SAP',name:'SAP SE',market:'Global',exchange:'NYSE ADR',currency:'USD',price:215},
+{id:'NVS',name:'Novartis',market:'Global',exchange:'NYSE ADR',currency:'USD',price:105},
+{id:'UL',name:'Unilever PLC',market:'Global',exchange:'NYSE ADR',currency:'USD',price:58},
+{id:'SHEL',name:'Shell PLC',market:'Global',exchange:'NYSE ADR',currency:'USD',price:68},
+{id:'HSBC',name:'HSBC Holdings',market:'Global',exchange:'NYSE',currency:'USD',price:43},
+{id:'NVO',name:'Novo Nordisk ADR',market:'Global',exchange:'NYSE',currency:'USD',price:125},
+{id:'SHOP',name:'Shopify',market:'Global',exchange:'NASDAQ',currency:'USD',price:72},
+{id:'ASML',name:'ASML Holding',market:'Global',exchange:'NASDAQ ADR',currency:'USD',price:950},
+
+// Global Car Companies — illustrative demo prices in USD
+{id:'F',name:'Ford Motor',market:'Global',exchange:'NYSE',currency:'USD',price:12},
+{id:'GM',name:'General Motors',market:'Global',exchange:'NYSE',currency:'USD',price:48},
+{id:'HMC',name:'Honda Motor',market:'Global',exchange:'NYSE ADR',currency:'USD',price:31},
+{id:'BYDDY',name:'BYD Company',market:'Global',exchange:'OTC ADR',currency:'USD',price:68},
+{id:'BMWYY',name:'BMW Group',market:'Global',exchange:'OTC ADR',currency:'USD',price:85},
+{id:'MBGYY',name:'Mercedes-Benz Group',market:'Global',exchange:'OTC ADR',currency:'USD',price:18},
+{id:'VWAGY',name:'Volkswagen',market:'Global',exchange:'OTC ADR',currency:'USD',price:12},
+{id:'RACE',name:'Ferrari',market:'Global',exchange:'NYSE',currency:'USD',price:420},
+{id:'STLA',name:'Stellantis',market:'Global',exchange:'NYSE',currency:'USD',price:20},
+{id:'NSANY',name:'Nissan Motor',market:'Global',exchange:'OTC ADR',currency:'USD',price:4},
+{id:'LI',name:'Li Auto',market:'Global',exchange:'NASDAQ',currency:'USD',price:25},
+{id:'XPEV',name:'XPeng',market:'Global',exchange:'NYSE',currency:'USD',price:15},
+{id:'NIO',name:'NIO Inc.',market:'Global',exchange:'NYSE',currency:'USD',price:5},
+{id:'LCID',name:'Lucid Group',market:'Global',exchange:'NASDAQ',currency:'USD',price:3},
+{id:'RIVN',name:'Rivian Automotive',market:'Global',exchange:'NASDAQ',currency:'USD',price:14},
+// Crypto and FX — all simulated
+{id:'BTC',name:'Bitcoin',market:'Crypto',exchange:'Crypto',currency:'USD',price:65000},
+{id:'ETH',name:'Ethereum',market:'Crypto',exchange:'Crypto',currency:'USD',price:3500},
+{id:'SOL',name:'Solana',market:'Crypto',exchange:'Crypto',currency:'USD',price:145},
+{id:'XRP',name:'XRP',market:'Crypto',exchange:'Crypto',currency:'USD',price:0.55},
+{id:'BNB',name:'BNB',market:'Crypto',exchange:'Crypto',currency:'USD',price:590},
+{id:'DOGE',name:'Dogecoin',market:'Crypto',exchange:'Crypto',currency:'USD',price:0.15},
+{id:'ADA',name:'Cardano',market:'Crypto',exchange:'Crypto',currency:'USD',price:0.45},
+{id:'USDINR',name:'US Dollar / INR',market:'Forex',exchange:'Forex',currency:'INR',price:83.5},
+{id:'EURINR',name:'Euro / INR',market:'Forex',exchange:'Forex',currency:'INR',price:90.5},
+{id:'GBPUSD',name:'GBP / USD',market:'Forex',exchange:'Forex',currency:'USD',price:1.27},
+{id:'EURUSD',name:'EUR / USD',market:'Forex',exchange:'Forex',currency:'USD',price:1.08},
+{id:'USDJPY',name:'USD / JPY',market:'Forex',exchange:'Forex',currency:'JPY',price:156},
+{id:'AUDUSD',name:'AUD / USD',market:'Forex',exchange:'Forex',currency:'USD',price:0.66}
+];
+let state;try{state=JSON.parse(localStorage.getItem('dregod_global_paper_v3'));}catch(e){state=null}
+if(!state||typeof state.balance!=='number'||!state.holdings||!Array.isArray(state.history)){state={balance:INITIAL_BALANCE,holdings:{},history:[],watchlist:['AAPL','NVDA','RELIANCE','BTC']};}
+if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC'];
+const prices={},changes={},points={};
+assets.forEach(a=>{prices[a.id]=a.price;changes[a.id]=0;points[a.id]=Array.from({length:60},(_,i)=>a.price*(.985+Math.random()*.03));});
+// Shared simulated prices: every device reads and updates the same Supabase rows.
+const SUPABASE_URL='https://ztyqaywazzhthwzerumb.supabase.co';
+const SUPABASE_KEY='sb_publishable_qRh9_1HDXRmCzywT5nsc7A__5g8vbaP';
+const sharedDB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let sharedPriceBusy=false;
+function priceStatus(message,isError=false){
+ const el=document.getElementById('priceSyncStatus');
+ if(el){el.textContent=message;el.style.color=isError?'#ff6b6b':'#00e5ff';}
+}
+async function loadSharedPrices(){
+ if(sharedPriceBusy)return false;
+ sharedPriceBusy=true;
+ try{
+  const {data,error}=await sharedDB.from('stock_prices').select('symbol,price,updated_at');
+  if(error)throw error;
+  if(!data||data.length===0)throw new Error('Supabase में stock_prices खाली है।');
+  let changed=false;
+  data.forEach(row=>{
+   const id=String(row.symbol),asset=assets.find(a=>a.id===id),next=Number(row.price);
+   if(asset&&Number.isFinite(next)&&next>0){
+    const old=prices[id];
+    if(Math.abs(old-next)>=0.005){changes[id]=Math.max(-99,Math.min(99,changes[id]+(next/old-1)*100));changed=true;}
+    prices[id]=next;
+    points[id].push(next);if(points[id].length>100)points[id].shift();
+   }
+  });
+  if(changed){renderAll();updateChart();estimate();}
+  priceStatus('✓ Shared demo prices connected · Last sync '+new Date().toLocaleTimeString());
+  return true;
+ }catch(error){
+  console.error('Shared price load failed:',error);
+  priceStatus('Price connection error: '+(error.message||error),true);
+  return false;
+ }finally{sharedPriceBusy=false;}
+}
+async function updateSharedPrices(){
+ try{
+  const {data,error}=await sharedDB.rpc('advance_demo_prices');
+  if(error)throw error;
+  await loadSharedPrices();
+ }catch(error){
+  console.error('Shared price update failed:',error);
+  priceStatus('Price update error: '+(error.message||error),true);
+  await loadSharedPrices();
+ }
+}
+function startSharedPriceSync(){
+ loadSharedPrices();
+ updateSharedPrices();
+ setInterval(updateSharedPrices,3000);
+}
+
+let selected='RELIANCE',side='Buy',category='All',period='1D';
+// Username/password accounts use Supabase Auth. The username is mapped to a private
+// synthetic email address; email confirmations must be disabled in Supabase Auth settings.
+let authMode='signup', currentUser=null, cloudSaveTimer=null, cloudSaveBusy=false;
+function usernameEmail(name){return name.trim().toLowerCase()+'@accounts.dregodtrading.com';}
+function openAuth(){if(currentUser){if(confirm('Log out of your DREGOD account?'))logoutAccount();return;}document.getElementById('authBack').style.display='flex';document.getElementById('authMessage').textContent='';}
+function closeAuth(){document.getElementById('authBack').style.display='none';}
+function toggleAuthMode(){authMode=authMode==='signup'?'login':'signup';document.getElementById('authSubmit').textContent=authMode==='signup'?'Create Account':'Login';document.getElementById('authMode').textContent=authMode==='signup'?'I already have an account':'Create a new account';document.getElementById('authMessage').textContent='';}
+function authMessage(t,isError=false){const e=document.getElementById('authMessage');e.textContent=t;e.style.color=isError?'#ff6b6b':'#00d5e8';}
+function updateAccountButton(){const b=document.getElementById('accountButton');if(b)b.textContent=currentUser?'● '+(currentUser.user_metadata?.username||'ACCOUNT')+' · LOG OUT':'● LOGIN / SIGN UP';}
+async function submitAuth(){
+ const username=document.getElementById('authUsername').value.trim().toLowerCase();
+ const password=document.getElementById('authPassword').value;
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){authMessage('Username: 3–24 characters, letters, numbers or underscore only.',true);return;}
+ if(password.length<8){authMessage('Password must be at least 8 characters.',true);return;}
+ const btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Please wait…';
+ try{
+  const email=usernameEmail(username);
+  let result;
+  if(authMode==='signup'){
+   result=await sharedDB.auth.signUp({email,password,options:{data:{username}}});
+   if(result.error)throw result.error;
+   if(!result.data.session){throw new Error('Supabase email confirmation is ON. Turn OFF Confirm email in Supabase Dashboard → Authentication → Providers → Email, then try again.');}
+   currentUser=result.data.user;
+   // Preserve the current browser portfolio and attach it to the new account.
+   await saveCloudState(true);renderAll();
+   authMessage('Account created and virtual account saved.');
+  }else{
+   result=await sharedDB.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   currentUser=result.data.user;
+   await loadCloudState();
+   authMessage('Login successful. Your saved virtual account is loaded.');
+  }
+  updateAccountButton();
+  setTimeout(closeAuth,900);
+ }catch(e){authMessage(e.message||'Login failed. Please try again.',true);}
+ finally{btn.disabled=false;btn.textContent=authMode==='signup'?'Create Account':'Login';}
+}
+async function loadCloudState(){
+ if(!currentUser)return;
+ const {data,error}=await sharedDB.from('paper_accounts').select('account_state').eq('user_id',currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(data?.account_state && typeof data.account_state.balance==='number'){
+  state=data.account_state; if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BTC'];
+ }else{await saveCloudState(true);}
+ localStorage.setItem('dregod_global_paper_v3',JSON.stringify(state));renderAll();selectAsset(selected);
+}
+async function saveCloudState(showStatus=false){
+ if(!currentUser)return;
+ if(cloudSaveBusy){cloudSaveTimer=setTimeout(()=>saveCloudState(showStatus),700);return;}
+ cloudSaveBusy=true;
+ try{
+  const {error}=await sharedDB.from('paper_accounts').upsert({user_id:currentUser.id,account_state:state,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+  if(showStatus){const el=document.getElementById('saveStatus');if(el)el.textContent='Cloud save successful · '+new Date().toLocaleTimeString();}
+ }catch(e){console.error('Cloud save failed:',e);const el=document.getElementById('saveStatus');if(el)el.textContent='Cloud save error: '+(e.message||e)+' · Download a backup.';}
+ finally{cloudSaveBusy=false;}
+}
+async function handleAuthChange(){
+ const {data}=await sharedDB.auth.getSession();
+ if(data.session){currentUser=data.session.user;updateAccountButton();try{await loadCloudState();}catch(e){console.error(e);}}
+ sharedDB.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;updateAccountButton();
+  if(currentUser){setTimeout(()=>loadCloudState().catch(e=>console.error(e)),0);}
+ });
+}
+async function logoutAccount(){await saveCloudState();await sharedDB.auth.signOut();currentUser=null;updateAccountButton();const el=document.getElementById('saveStatus');if(el)el.textContent='Logged out. This device keeps its last local copy.';}
+
+function save(){
+ try{
+  localStorage.setItem('dregod_global_paper_v3',JSON.stringify(state));
+  const el=document.getElementById('saveStatus');
+  if(el)el.textContent=currentUser?'Saved on this device · syncing cloud…':'Saved in this browser at '+new Date().toLocaleTimeString()+'. Login to sync across devices.';
+  if(currentUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>saveCloudState(),450);}
+ }catch(e){
+  const el=document.getElementById('saveStatus');
+  if(el)el.textContent='Browser storage is full or unavailable. Download a backup and clear unused browser data.';
+ }
+}
+function saveNow(){save();if(currentUser)saveCloudState(true);else{const el=document.getElementById('saveStatus');if(el)el.textContent='Saved on this browser. Login to save online across devices.';}}
+function downloadBackup(){
+ const backup={app:'DREGOD TRADING',formatVersion:1,createdAt:new Date().toISOString(),state};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='DREGOD_TRADING_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ URL.revokeObjectURL(url);
+ const el=document.getElementById('saveStatus');if(el)el.textContent='Backup downloaded. Keep the JSON file somewhere safe.';
+}
+function restoreBackup(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result),candidate=data.state;
+   if(data.app!=='DREGOD TRADING'||!candidate||typeof candidate.balance!=='number'||candidate.balance<0||!candidate.holdings||!Array.isArray(candidate.history)||!Array.isArray(candidate.watchlist))throw new Error('This is not a valid DREGOD TRADING backup.');
+   if(!confirm('Restore this backup? Current virtual account data will be replaced.'))return;
+   state={balance:candidate.balance,holdings:candidate.holdings,history:candidate.history,watchlist:candidate.watchlist};
+   save();renderAll();selectAsset(selected);const el=document.getElementById('saveStatus');if(el)el.textContent='Backup restored successfully.';
+  }catch(err){alert(err.message||'Could not read this backup file.');}
+  finally{event.target.value='';}
+ };
+ reader.onerror=()=>{alert('Could not read the selected backup file.');event.target.value='';};
+ reader.readAsText(file);
+}
+function getAsset(id){return assets.find(a=>a.id===id);}
+function fx(a){return FX[a.currency]||1;}
+function inrPrice(id,nativePrice){const a=getAsset(id);return nativePrice*fx(a);}
+function moneyINR(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function nativeMoney(a,n){let symbol={INR:'₹',USD:'$',EUR:'€',GBP:'£',JPY:'¥',HKD:'HK$',KRW:'₩',CHF:'CHF ',SGD:'S$'}[a.currency]||a.currency+' ';return symbol+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});}
+function qtyfmt(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:6});}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderMarkets(){
+ const q=document.getElementById('search').value.toLowerCase(),sort=document.getElementById('sortBy').value;
+ let list=assets.filter(a=>(category==='All'||(category==='Watchlist'?state.watchlist.includes(a.id):a.market===category))&&(a.name.toLowerCase().includes(q)||a.id.toLowerCase().includes(q)||a.exchange.toLowerCase().includes(q)));
+ if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));if(sort==='priceHigh')list.sort((a,b)=>inrPrice(b.id,prices[b.id])-inrPrice(a.id,prices[a.id]));if(sort==='priceLow')list.sort((a,b)=>inrPrice(a.id,prices[a.id])-inrPrice(b.id,prices[b.id]));if(sort==='change')list.sort((a,b)=>changes[b.id]-changes[a.id]);
+ document.getElementById('marketRows').innerHTML=list.map(a=>{let c=changes[a.id],star=state.watchlist.includes(a.id);return `<tr class="assetrow" onclick="selectAsset('${a.id}')"><td><span class="watch" title="Toggle watchlist" onclick="event.stopPropagation();toggleWatch('${a.id}')">${star?'★':'☆'}</span></td><td><b>${safe(a.name)}</b><div class="symbol">${safe(a.id)}</div><div class="country">${safe(a.market)} · ${safe(a.currency)}</div></td><td>${nativeMoney(a,prices[a.id])}</td><td class="${c>=0?'green':'red'}">${c>=0?'+':''}${c.toFixed(2)}%</td><td>${safe(a.exchange)}</td></tr>`;}).join('')||'<tr><td colspan="5" class="empty">No company or asset found.</td></tr>';
+}
+function categorySelect(c,btn){category=c;document.querySelectorAll('#markets .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMarkets();}
+function toggleWatch(id){let i=state.watchlist.indexOf(id);if(i>=0)state.watchlist.splice(i,1);else state.watchlist.push(id);save();renderMarkets();}
+function selectAsset(id){selected=id;const a=getAsset(id);document.getElementById('selectedName').textContent=a.name+' ('+id+') · '+a.market;document.getElementById('chartName').textContent=a.name+' / '+id;document.getElementById('limitPrice').value=prices[id];updateChart();estimate();}
+function setSide(s){side=s;document.getElementById('buyTab').className=s==='Buy'?'buyactive':'';document.getElementById('sellTab').className=s==='Sell'?'sellactive':'';document.getElementById('tradeButton').textContent=s==='Buy'?'BUY VIRTUALLY':'SELL VIRTUALLY';document.getElementById('tradeButton').style.background=s==='Buy'?'var(--yellow)':'var(--red)';estimate();}
+function updateOrder(){document.getElementById('limitField').style.display=document.getElementById('orderType').value==='Limit'?'block':'none';estimate();}
+function orderPrice(){return document.getElementById('orderType').value==='Limit'?Number(document.getElementById('limitPrice').value):prices[selected];}
+function estimate(){let a=getAsset(selected),q=Number(document.getElementById('quantity').value)||0,p=orderPrice();document.getElementById('estimate').textContent=moneyINR(q*p*fx(a));document.getElementById('nativeEstimate').textContent='Approx. '+nativeMoney(a,q*p)+' · demo FX conversion';document.getElementById('currentPrice').textContent='Demo quote: '+nativeMoney(a,prices[selected])+' · 1 '+a.currency+' ≈ '+moneyINR(fx(a));}
+function executeTrade(){
+ const a=getAsset(selected),q=Number(document.getElementById('quantity').value),p=orderPrice(),current=prices[selected],pINR=p*fx(a);
+ if(!Number.isFinite(q)||q<=0||!Number.isFinite(p)||p<=0||q>1e9){alert('Please enter a valid quantity and price.');return;}
+ if(document.getElementById('orderType').value==='Limit'&&((side==='Buy'&&current>p)||(side==='Sell'&&current<p))){document.getElementById('tradeMessage').textContent='Demo limit order not filled: current demo price does not meet your limit.';return;}
+ let h=state.holdings[selected]||{qty:0,avg:0},total=q*pINR;
+ if(side==='Buy'){if(total>state.balance){alert('Not enough virtual balance!');return;}h.avg=(h.qty*h.avg+total)/(h.qty+q);h.qty+=q;state.balance-=total;}
+ else{if(q>h.qty+1e-10){alert('You do not have enough virtual units to sell.');return;}h.qty=Math.max(0,h.qty-q);state.balance+=total;if(h.qty<1e-10){h.qty=0;h.avg=0;}}
+ state.holdings[selected]=h;state.history.unshift({id:selected,name:a.name,market:a.market,currency:a.currency,side,qty:q,price:p,total,date:new Date().toLocaleString()});save();document.getElementById('quantity').value='';document.getElementById('tradeMessage').textContent=side+' paper order recorded. No real order was sent.';renderAll();estimate();
+}
+function renderPortfolio(){
+ let total=0,invested=0,rows=[];
+ Object.entries(state.holdings).forEach(([id,h])=>{if(h.qty<=0)return;let a=getAsset(id);if(!a)return;let val=h.qty*inrPrice(id,prices[id]),cost=h.qty*h.avg,pnl=val-cost;total+=val;invested+=cost;rows.push(`<tr><td><b>${safe(id)}</b><div class="symbol">${safe(a.name)}</div></td><td>${qtyfmt(h.qty)}</td><td>${moneyINR(h.avg)}</td><td>${moneyINR(val)}</td><td class="${pnl>=0?'green':'red'}">${moneyINR(pnl)}</td></tr>`);});
+ document.getElementById('portfolioRows').innerHTML=rows.join('')||'<tr><td colspan="5" class="empty">No virtual holdings yet. Select an asset to practise.</td></tr>';
+ let pnl=total-invested;document.getElementById('balance').textContent=moneyINR(state.balance);document.getElementById('portfolioValue').textContent=moneyINR(total);document.getElementById('pnl').textContent=moneyINR(pnl);document.getElementById('pnl').className='big '+(pnl>=0?'green':'red');document.getElementById('tradeCount').textContent=state.history.length;
+}
+function renderHistory(){document.getElementById('historyRows').innerHTML=state.history.slice(0,50).map(h=>`<tr><td><b>${safe(h.id)}</b><div class="symbol">${safe(h.date)}</div></td><td class="${h.side==='Buy'?'green':'red'}">${h.side}</td><td>${qtyfmt(h.qty)}</td><td>${nativeMoney({currency:h.currency},h.price)}</td><td>${moneyINR(h.total)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No trades yet.</td></tr>';}
+function renderAll(){renderMarkets();renderPortfolio();renderHistory();}
+function lesson(i){let el=document.querySelectorAll('.lessonbody')[i];el.style.display=el.style.display==='block'?'none':'block';}
+function periodSelect(p,btn){period=p;document.querySelectorAll('.charttop .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateChart();}
+
+function updateChart(){
+    const canvas = document.getElementById('chart');
+    if(!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.max(1, rect.width * dpr);
+    canvas.height = Math.max(1, rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#10151c';
+    ctx.fillRect(0, 0, w, h);
+
+    const asset = getAsset(selected);
+    if(!asset || !points[selected] || points[selected].length < 2) return;
+
+    let values = points[selected].slice();
+    if(period === '1H') values = values.slice(-20);
+    if(period === '1D') values = values.slice(-40);
+    if(period === '1W') values = values.slice(-60);
+    if(values.length < 2) return;
+
+    const minVal = Math.min(...values);
+    const maxVal = Math.max(...values);
+    const range = Math.max(maxVal - minVal, maxVal * 0.002, 0.01);
+
+    const left = 12;
+    const right = 75;
+    const top = 14;
+    const bottom = 35;
+    const volumeHeight = 28;
+
+    const chartRight = w - right;
+    const chartBottom = h - bottom - volumeHeight;
+    const chartHeight = chartBottom - top;
+    const chartWidth = chartRight - left;
+
+    if(chartWidth <= 0 || chartHeight <= 0) return;
+
+    const candleGap = chartWidth / values.length;
+    const candleWidth = Math.max(3, Math.min(10, candleGap * 0.58));
+
+    const y = value =>
+        chartBottom - ((value - minVal) / range) * chartHeight;
+
+    // Background grid
+    ctx.strokeStyle = '#26313d';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+
+    for(let i = 0; i <= 5; i++){
+        const gy = top + (chartHeight / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(left, gy);
+        ctx.lineTo(chartRight, gy);
+        ctx.stroke();
+    }
+
+    ctx.setLineDash([]);
+
+    // Right-side price labels
+    ctx.fillStyle = '#8995a3';
+    ctx.font = '10px Arial';
+    ctx.textAlign = 'left';
+
+    for(let i = 0; i <= 5; i++){
+        const value = maxVal - (range / 5) * i;
+        ctx.fillText(
+            value.toLocaleString('en-IN', {maximumFractionDigits: 2}),
+            chartRight + 7,
+            top + (chartHeight / 5) * i + 3
+        );
+    }
+
+    // Build simulated OHLC candles from existing price points
+    const candles = values.map((close, i) => {
+        const previous = i === 0 ? close : values[i - 1];
+        const open = previous;
+        const movement = Math.max(
+            Math.abs(close - open),
+            close * 0.0008
+        );
+
+        return {
+            open,
+            close,
+            high: Math.max(open, close) + movement * 0.65,
+            low: Math.max(0, Math.min(open, close) - movement * 0.65)
+        };
+    });
+
+    // Volume bars
+    const maxVolume = Math.max(
+        ...candles.map(c => Math.abs(c.close - c.open)),
+        0.0001
+    );
+
+    candles.forEach((c, i) => {
+        const x = left + i * candleGap + candleGap / 2;
+        const rising = c.close >= c.open;
+        const color = rising ? '#0ecb81' : '#f6465d';
+        const volume = Math.abs(c.close - c.open);
+        const barHeight = Math.max(2, (volume / maxVolume) * volumeHeight);
+
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = color;
+        ctx.fillRect(
+            x - candleWidth / 2,
+            h - bottom - barHeight,
+            candleWidth,
+            barHeight
+        );
+        ctx.globalAlpha = 1;
+    });
+
+    // Candlesticks
+    candles.forEach((c, i) => {
+        const x = left + i * candleGap + candleGap / 2;
+        const color = c.close >= c.open ? '#0ecb81' : '#f6465d';
+        const openY = y(c.open);
+        const closeY = y(c.close);
+        const highY = y(c.high);
+        const lowY = y(c.low);
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x, highY);
+        ctx.lineTo(x, lowY);
+        ctx.stroke();
+
+        // Candle body
+        ctx.fillStyle = color;
+        const bodyTop = Math.min(openY, closeY);
+        const bodyHeight = Math.max(2, Math.abs(closeY - openY));
+        ctx.fillRect(
+            x - candleWidth / 2,
+            bodyTop,
+            candleWidth,
+            bodyHeight
+        );
+    });
+
+    // Chart separator
+    ctx.strokeStyle = '#35404d';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, chartBottom + 7);
+    ctx.lineTo(chartRight, chartBottom + 7);
+    ctx.stroke();
+
+    // Time labels
+    ctx.fillStyle = '#8995a3';
+    ctx.font = '10px Arial';
+    ctx.textAlign = 'center';
+
+    const labels = period === '1H'
+        ? ['-60m', '-40m', '-20m', 'Now']
+        : period === '1D'
+            ? ['09:00', '12:00', '15:00', 'Close']
+            : ['Mon', 'Tue', 'Wed', 'Thu'];
+
+    ctx.fillText(labels[0], left + 10, h - 8);
+    ctx.fillText(labels[1], left + chartWidth / 3, h - 8);
+    ctx.fillText(labels[2], left + (chartWidth * 2) / 3, h - 8);
+    ctx.fillText(labels[3], chartRight - 10, h - 8);
+
+    // Update chart heading
+    const current = values[values.length - 1];
+    const first = values[0];
+    const change = first ? ((current - first) / first) * 100 : 0;
+
+    document.getElementById('chartName').textContent = asset.name + ' / ' + asset.id;
+    document.getElementById('chartPrice').textContent =
+        nativeMoney(asset, current);
+
+    const changeElement = document.getElementById('chartChange');
+    changeElement.textContent =
+        (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+    changeElement.className = change >= 0 ? 'green' : 'red';
+}
+
+function simulate(){updateSharedPrices();}
+function resetAccount(){if(!confirm('Reset virtual account to ₹10,000? Holdings and history will be erased.'))return;state={balance:INITIAL_BALANCE,holdings:{},history:[],watchlist:['AAPL','NVDA','RELIANCE','BTC']};save();renderAll();alert('Paper account reset to ₹10,000.');}
+function exportCSV(){let head=['Asset','Name','Side','Quantity','Price','Currency','Total INR','Date'],rows=state.history.map(h=>[h.id,h.name,h.side,h.qty,h.price,h.currency,h.total,h.date]),csv=[head,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='DREGOD_Global_Paper_Trade_History.csv';link.click();URL.revokeObjectURL(url);}
+document.getElementById('quantity').addEventListener('input',estimate);document.getElementById('limitPrice').addEventListener('input',estimate);window.addEventListener('resize',updateChart);
+renderAll();selectAsset('RELIANCE');setSide('Buy');startSharedPriceSync();handleAuthChange();
+</script>
+<footer style="background:#101923;color:#fff;padding:25px;text-align:center;margin-top:30px;border-top:1px solid #00e5ff;">
+  <h3 style="color:#00e5ff;">DREGOD TRADING</h3>
+
+  <a href="index.html" style="color:#00e5ff;margin:10px;">Home</a>
+  <a href="about.html" style="color:#00e5ff;margin:10px;">About Us</a>
+  <a href="privacy.html" style="color:#00e5ff;margin:10px;">Privacy Policy</a>
+  <a href="disclaimer.html" style="color:#00e5ff;margin:10px;">Disclaimer</a>
+  <a href="contact.html" style="color:#00e5ff;margin:10px;">Contact Us</a>
+
+  <p style="font-size:12px;color:#aaa;">
+    Educational Virtual Trading Simulator Only.
+    No Real Trading.
+  </p>
+  <p style="font-size:12px;color:#aaa;">
+    © 2026 DREGOD TRADING
+  </p>
+</footer>
+<section style="background:#101923;padding:25px;margin:25px 0;border:1px solid #00e5ff;border-radius:12px;">
+  <h2 style="color:#00e5ff;">DREGOD TRADING ACADEMY</h2>
+  <p>Learn financial market basics with beginner-friendly educational articles.</p>
+
+  <div style="background:#172738;padding:18px;border-radius:10px;">
+    <h3>01. Stock Market Basics</h3>
+    <p>Understand shares, stock exchanges, market movements and paper trading.</p>
+    <a href="stock-market-basics.html" style="color:#00e5ff;">
+      Read Full Article →
+    </a>
+  </div>
+
+<div style="background:#172738;padding:18px;border-radius:10px;margin-top:15px;">
+  <h3>02. Trading for Beginners</h3>
+  <p>Learn trading basics, market orders, limit orders and common trading terms.</p>
+  <a href="trading-for-beginners.html" style="color:#00e5ff;">
+    Read Full Article →
+  </a>
+</div>
+
+<div style="background:#172738;padding:18px;border-radius:10px;margin-top:15px;">
+  <h3>03. Candlestick Guide</h3>
+  <p>Learn OHLC, candle bodies, wicks and common chart patterns.</p>
+  <a href="candlestick-guide.html" style="color:#00e5ff;">
+    Read Full Article →
+  </a>
+</div>
+
+<div style="background:#172738;padding:18px;border-radius:10px;margin-top:15px;">
+  <h3>04. Risk Management Basics</h3>
+  <p>Understand volatility, diversification, liquidity and drawdowns.</p>
+  <a href="risk-management.html" style="color:#00e5ff;">
+    Read Full Article →
+  </a>
+</div>
+
+<div style="background:#172738;padding:18px;border-radius:10px;margin-top:15px;">
+  <h3>05. Paper Trading Guide</h3>
+  <p>Learn virtual trading, simulated orders, practice portfolios and their limitations.</p>
+  <a href="paper-trading-guide.html" style="color:#00e5ff;">
+    Read Full Article →
+  </a>
+</div>
+
+<div style="background:#172738;padding:18px;border-radius:10px;margin-top:15px;">
+  <h3>06. Fundamental Analysis Guide</h3>
+  <p>Understand revenue, profit, balance sheets, cash flow and valuation concepts.</p>
+  <a href="fundamental-analysis.html" style="color:#00e5ff;">
+    Read Full Article →
+  </a>
+</div>
+
+</section>
+</body>
+</html>
