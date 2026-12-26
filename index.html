@@ -836,7 +836,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 let tourRenderer=null,tourScene=null,tourCamera=null,tourFrame=0,tourReady=false,tourActive=false,tourHouse=null;
 const tourKeys={};let tourYaw=0,tourPitch=0,tourMove={x:0,y:0},tourTouch=null,tourPointer=false;
 const stage=()=>document.getElementById('propertyTourStage');
-const MODEL_URL='https://www.innerscene.com/api/library/two-storey-villa-3d-model-8107d738/download';
+const MODEL_URL='https://www.innerscene.com/api/library/modern-flat-roof-villa-12ed3c60/download';
 function mat(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness});}
 function addTree(x,z,scale=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
@@ -865,7 +865,7 @@ function buildEnvironment(){
  for(const x of [-8,-4,4,8]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.8,10),mat(0x303538));post.position.set(x,.4,12);tourScene.add(post);const lamp=new THREE.PointLight(0xffd39a,.5,5);lamp.position.set(x,.9,12);tourScene.add(lamp);}
 }
 async function loadVilla(){
- const status=document.getElementById('tourLoadStatus');status.textContent='Loading detailed two-storey villa with furnished interior…';
+ const status=document.getElementById('tourLoadStatus');status.textContent='Loading 15.2 MB modern flat-roof villa GLB…';
  const loader=new GLTFLoader();
  const gltf=await loader.loadAsync(MODEL_URL);
  tourHouse=gltf.scene;
@@ -874,7 +874,7 @@ async function loadVilla(){
  tourHouse.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
  tourHouse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true;}}});
  tourScene.add(tourHouse);
- status.textContent='Detailed villa loaded · 4 bedrooms · 3 bathrooms · kitchen · living room · CC0';
+ status.textContent='Modern flat-roof villa model loaded · CC0';
 }
 function resizeTour(){if(!tourRenderer||!stage())return;const r=stage().getBoundingClientRect();tourRenderer.setSize(r.width,r.height,false);tourCamera.aspect=r.width/r.height;tourCamera.updateProjectionMatrix();}
 function loop(){if(!tourActive)return;tourFrame=requestAnimationFrame(loop);const f=(tourKeys.KeyW?1:0)-(tourKeys.KeyS?1:0)+tourMove.y,r=(tourKeys.KeyD?1:0)-(tourKeys.KeyA?1:0)+tourMove.x,len=Math.hypot(f,r)||1,speed=(tourKeys.ShiftLeft||tourKeys.ShiftRight)?.15:.085;const forward=new THREE.Vector3(-Math.sin(tourYaw),0,-Math.cos(tourYaw)),side=new THREE.Vector3(Math.cos(tourYaw),0,-Math.sin(tourYaw));tourCamera.position.addScaledVector(forward,f/len*speed);tourCamera.position.addScaledVector(side,r/len*speed);tourCamera.position.x=THREE.MathUtils.clamp(tourCamera.position.x,-6.2,6.2);tourCamera.position.z=THREE.MathUtils.clamp(tourCamera.position.z,-5.8,5.8);tourCamera.position.y=1.68;tourCamera.rotation.order='YXZ';tourCamera.rotation.set(tourPitch,tourYaw,0);tourRenderer.render(tourScene,tourCamera);}
