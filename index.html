@@ -266,6 +266,9 @@ if(!Array.isArray(state.watchlist))state.watchlist=['AAPL','NVDA','RELIANCE','BT
 if(!state.propertyHoldings||typeof state.propertyHoldings!=='object')state.propertyHoldings={};
 if(!Array.isArray(state.virtualLoans))state.virtualLoans=[];
 if(!state.dailyPropertyIncome||typeof state.dailyPropertyIncome!=='object')state.dailyPropertyIncome={lastPaidAt:Date.now(),totalPaid:0};
+if(!state.propertyPrices||typeof state.propertyPrices!=='object')state.propertyPrices={};
+if(!Number.isFinite(state.lastPropertyPriceDay))state.lastPropertyPriceDay=Math.floor(Date.now()/(24*60*1000));
+propertyListings.forEach(p=>{const saved=Number(state.propertyPrices[p.id]);if(Number.isFinite(saved)&&saved>0)p.price=saved;else state.propertyPrices[p.id]=p.price;});
 const prices={},changes={},points={};
 assets.forEach(a=>{prices[a.id]=a.price;changes[a.id]=0;points[a.id]=Array.from({length:60},(_,i)=>a.price*(.985+Math.random()*.03));});
 // Shared simulated prices: every device reads and updates the same Supabase rows.
@@ -502,12 +505,29 @@ PROP_WAREHOUSE:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?aut
 const src=photos[p.id]||photos.PROP_HOUSE;
 return '<img class="propertyart" src="'+src+'" alt="'+safe(p.name)+' photo" loading="lazy" onerror="this.onerror=null;this.src=&quot;https://placehold.co/900x420/182633/eaecef?text=Image+Unavailable&quot;">';
 }
+function updatePropertyMarketPrices(){
+ const virtualDayMs=24*60*1000,currentDay=Math.floor(Date.now()/virtualDayMs),lastDay=Number(state.lastPropertyPriceDay)||currentDay,days=Math.min(30,Math.max(0,currentDay-lastDay));
+ if(days<1)return false;
+ const trends={PROP_FLAT:.0005,PROP_SHOP:.0004,PROP_LAND:.0007,PROP_HOUSE:.0006,PROP_OFFICE:.0003,PROP_FARM:.0004,PROP_OFFICE_TOWER:.00035,PROP_TECH_PARK:.0008,PROP_COWORK:.0002,PROP_MALL:.00045,PROP_HOTEL:.0005,PROP_WAREHOUSE:.00055};
+ propertyListings.forEach(p=>{
+  let price=Number(state.propertyPrices[p.id])||p.price;
+  for(let d=lastDay+1;d<=currentDay;d++){
+   const key=p.id+':'+d;let seed=0;for(let i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
+   seed=(seed*1664525+1013904223)>>>0;const random=seed/4294967296;
+   const dailyReturn=(trends[p.id]||.0004)+(random-.52)*.006;
+   price=Math.max(100,price*(1+dailyReturn));
+  }
+  p.previousPrice=Number(state.propertyPrices[p.id])||p.price;p.price=Math.round(price*100)/100;
+  p.dailyChangePct=p.previousPrice?((p.price/p.previousPrice)-1)*100:0;state.propertyPrices[p.id]=p.price;
+ });
+ state.lastPropertyPriceDay=currentDay;save();return true;
+}
 function processDailyPropertyIncome(){if(!state.dailyPropertyIncome||typeof state.dailyPropertyIncome!=='object')state.dailyPropertyIncome={lastPaidAt:Date.now(),totalPaid:0};const now=Date.now(),day=86400000,last=Number(state.dailyPropertyIncome.lastPaidAt)||now,days=Math.floor((now-last)/day);if(days<1)return 0;let units=0;propertyListings.forEach(p=>{const h=state.propertyHoldings?.[p.id];if(h&&Number(h.qty)>0)units+=Number(h.qty);});const payout=units*1000*days;if(payout>0){state.balance=Number(state.balance||0)+payout;state.dailyPropertyIncome.totalPaid=Number(state.dailyPropertyIncome.totalPaid||0)+payout;state.dailyPropertyIncome.lastPayout=payout;state.dailyPropertyIncome.lastPayoutAt=now;}state.dailyPropertyIncome.lastPaidAt=last+days*day;if(payout>0)save();return payout;}
 function renderPropertyMarket(){
 const cards=document.getElementById('propertyCards');if(!cards)return;
 cards.innerHTML=propertyListings.map(p=>{
-const h=state.propertyHoldings[p.id]||{qty:0,avg:0,rented:false},owned=h.qty||0,rent=Math.round(p.price*.25);
-return '<article class="propertycard">'+propertyArt(p)+'<div class="propertytype">'+safe(p.type)+'</div><h4>'+safe(p.name)+'</h4><div class="muted">'+safe(p.location)+'</div><div class="propertyprice">'+moneyINR(p.price)+'</div><p>'+safe(p.description)+'</p><div class="metricline"><span class="tiny">Owned: '+qtyfmt(owned)+' unit(s)</span><button type="button" onclick="tradeProperty(\''+p.id+'\',\'Buy\')">BUY</button></div><div class="renttag">Daily virtual income: '+moneyINR(p.dailyIncome||1000)+' per owned unit · Estimated demo rent: '+moneyINR(rent)+'/unit/virtual month (25% of price)</div></article>';
+const h=state.propertyHoldings[p.id]||{qty:0,avg:0,rented:false},owned=h.qty||0,rent=Math.round(p.price*.25);const priceChange=Number(p.dailyChangePct)||0,priceChangeText=(priceChange>=0?'+':'')+priceChange.toFixed(2)+'%';
+return '<article class="propertycard">'+propertyArt(p)+'<div class="propertytype">'+safe(p.type)+'</div><h4>'+safe(p.name)+'</h4><div class="muted">'+safe(p.location)+'</div><div class="propertyprice">'+moneyINR(p.price)+'</div><div class="tiny" style="color:'+(priceChange>=0?'#16d49a':'#ff647c')+'">'+priceChangeText+' virtual day</div><p>'+safe(p.description)+'</p><div class="metricline"><span class="tiny">Owned: '+qtyfmt(owned)+' unit(s)</span><button type="button" onclick="tradeProperty(\''+p.id+'\',\'Buy\')">BUY</button></div><div class="renttag">Daily virtual income: '+moneyINR(p.dailyIncome||1000)+' per owned unit · Estimated demo rent: '+moneyINR(rent)+'/unit/virtual month (25% of price)</div></article>';
 }).join('');
 const rows=[];
 propertyListings.forEach(p=>{
@@ -751,7 +771,8 @@ function closeVirtualLoan(){document.getElementById('virtualLoanModal').style.di
 function setupLoanSignaturePad(){const c=document.getElementById('loanSignaturePad');if(!c||c.dataset.ready)return;c.dataset.ready='1';const ctx=c.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#173f68';const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);loanDrawing=true;loanHasInk=true;});c.addEventListener('pointermove',e=>{if(!loanDrawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();});const stop=()=>loanDrawing=false;c.addEventListener('pointerup',stop);c.addEventListener('pointercancel',stop);c.addEventListener('lostpointercapture',stop);}
 function clearLoanSignature(){const c=document.getElementById('loanSignaturePad');if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);loanHasInk=false;loanDrawing=false;}
 function signVirtualLoan(){if(!pendingVirtualLoan)return;const c=document.getElementById('loanSignaturePad'),status=document.getElementById('loanSignStatus');if(!c||!loanHasInk){status.textContent='Please draw your signature first.';return;}const opt=getLoanCollateralOptions().find(x=>x.type===pendingVirtualLoan.collateralType&&x.id===pendingVirtualLoan.collateralId);if(!opt||pendingVirtualLoan.units>opt.free+1e-10){status.textContent='Available collateral changed. Close and calculate again.';return;}pendingVirtualLoan.signatureData=c.toDataURL('image/png');pendingVirtualLoan.signedAt=new Date().toISOString();pendingVirtualLoan.signed=true;state.virtualLoans.push({...pendingVirtualLoan});state.balance=Number(state.balance||0)+pendingVirtualLoan.amount;save();renderAll();status.textContent='Signature saved. Virtual money credited to your demo balance.';document.getElementById('loanMessage').textContent='Virtual loan credited: '+moneyINR(pendingVirtualLoan.amount)+'. Collateral is locked until repayment.';}
-function repayVirtualLoan(id){const loan=(state.virtualLoans||[]).find(l=>l.id===id&&l.status==='ACTIVE');if(!loan)return;if(Number(state.balance||0)<loan.amount){alert('Not enough virtual balance to repay '+moneyINR(loan.amount));return;}if(!confirm('Repay '+moneyINR(loan.amount)+' from virtual balance and unlock collateral?'))return;state.balance-=loan.amount;loan.status='REPAID';loan.repaidAt=new Date().toISOString();save();const dailyIncomeCredited=processDailyPropertyIncome();
+function repayVirtualLoan(id){const loan=(state.virtualLoans||[]).find(l=>l.id===id&&l.status==='ACTIVE');if(!loan)return;if(Number(state.balance||0)<loan.amount){alert('Not enough virtual balance to repay '+moneyINR(loan.amount));return;}if(!confirm('Repay '+moneyINR(loan.amount)+' from virtual balance and unlock collateral?'))return;state.balance-=loan.amount;loan.status='REPAID';loan.repaidAt=new Date().toISOString();save();updatePropertyMarketPrices();
+const dailyIncomeCredited=processDailyPropertyIncome();
 renderAll();}
 
 </script>
